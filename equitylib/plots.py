@@ -9,25 +9,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-INK, MUTE, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-LAB_COLORS = {"anthropic": "#f47230", "google": "#257de0", "meta": "#00b894", "openai": "#f2a600", "qwen": "#ee7fac"}
-OTHER = "#8a8a8a"
-LAB_NAMES = {"anthropic": "Anthropic", "google": "Google", "meta": "Meta", "openai": "OpenAI", "qwen": "Qwen", "other": "Other labs"}
-_PREFIX = {"claude": "anthropic", "gemini": "google", "gpt": "openai", "muse": "meta", "qwen": "qwen"}
+from . import palette as PAL  # noqa: E402
+from .palette import BLUE, BROWN, INK, MUTE, TEXT, color_of, lab_of, line_styles  # noqa: E402,F401
 
-
-_ALIASES = {"meta-models": "meta"}
-
-
-def lab_of(model: str) -> str:
-    """Lab of a model id (``lab/name`` or a bare name such as ``gemini-4-argon``)."""
-    lab = model.split("/")[0].lower() if "/" in model else _PREFIX.get(model.split("-")[0].lower(), "other")
-    lab = _ALIASES.get(lab, lab)
-    return lab if lab in LAB_COLORS else "other"
-
-
-def color_of(model: str) -> str:
-    return LAB_COLORS.get(lab_of(model), OTHER)
+GRID, AXIS, LAB_COLORS, LAB_NAMES = PAL.GRID_Y, PAL.AXIS, PAL.LAB_COLORS, PAL.LAB_NAMES
 
 
 def short(model: str) -> str:
@@ -35,13 +20,14 @@ def short(model: str) -> str:
 
 
 def style() -> None:
+    """Match token-cost-equity: Arial (DejaVu Sans fallback), 12.5 pt bold left titles, light grey grids, no tick marks."""
     plt.rcParams.update({
         "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
-        "font.family": ["Inter", "DejaVu Sans"], "font.size": 10, "text.color": INK,
-        "axes.edgecolor": AXIS, "axes.labelcolor": MUTE, "xtick.color": MUTE, "ytick.color": MUTE,
-        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
-        "grid.linewidth": 0.8, "axes.axisbelow": True, "axes.titlesize": 13, "axes.titleweight": "bold",
-        "axes.titlelocation": "left", "legend.frameon": False,
+        "font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 10, "text.color": INK,
+        "axes.edgecolor": AXIS, "axes.labelcolor": INK, "axes.labelsize": 10, "xtick.color": TEXT, "ytick.color": TEXT,
+        "xtick.major.size": 0, "ytick.major.size": 0, "axes.spines.top": False, "axes.spines.right": False,
+        "axes.axisbelow": True, "axes.titlesize": 12.5, "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "legend.frameon": False, "lines.linewidth": 1.6,
     })
 
 
@@ -50,16 +36,16 @@ style()
 
 def new_axes(figsize=(9.5, 6.0)):
     fig, ax = plt.subplots(figsize=figsize)
+    ax.grid(axis="y", color=PAL.GRID_Y, linewidth=1.0, alpha=0.8)
+    ax.grid(axis="x", color=PAL.GRID_X, linewidth=0.6, alpha=0.8)
     return fig, ax
 
 
 def lab_legend(ax, models, loc="upper left", **kw):
-    labs = []
-    for m in models:
-        l = lab_of(m)
-        if l not in labs:
-            labs.append(l)
-    handles = [plt.Line2D([], [], marker="o", ls="", color=LAB_COLORS.get(l, OTHER), label=LAB_NAMES[l]) for l in labs]
+    """Legend of the labs present among ``models``, in the labs' brand colours."""
+    present = {lab_of(m) for m in models}
+    labs = [l for l in list(LAB_COLORS) + ["other"] if l in present]          # palette order, not data order
+    handles = [plt.Line2D([], [], marker="o", ls="", color=LAB_COLORS.get(l, PAL.MUTE), label=LAB_NAMES[l]) for l in labs]
     return ax.legend(handles=handles, loc=loc, **kw)
 
 
@@ -143,12 +129,12 @@ def scatter_models(ax, df, x, y, *, label="model", hollow=None, frontier=None, l
 
 
 def cumulative_lines(ax, curve: pd.DataFrame, *, vline=None, vline_label=None, xlabel="Number of languages in the set",
-                     ylabel="", percent=False, right_labels=True, lw=2.0):
+                     ylabel="", percent=False, right_labels=True, lw=1.8):
     """One line per column of ``curve`` (index = N). Lines are labelled at the right end and packed to avoid overlap."""
     cols = list(curve.columns)
-    for m in sorted(cols, key=lambda c: lab_of(c) != "other"):  # grey first, coloured on top
-        ax.plot(curve.index, curve[m], color=color_of(m), lw=lw if lab_of(m) != "other" else 1.5,
-                alpha=1 if lab_of(m) != "other" else 0.85, solid_joinstyle="round")
+    styles = line_styles(cols)
+    for m in cols:
+        ax.plot(curve.index, curve[m], color=color_of(m), lw=lw, ls=styles[m], alpha=0.95, solid_joinstyle="round")
     if vline is not None:
         ax.axvline(vline, color=MUTE, ls="--", lw=1.2)
         if vline_label:

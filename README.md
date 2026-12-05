@@ -121,6 +121,10 @@ The full schema is in the docstring of `equitylib/build.py`.
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
 | `a07_direction` | pooled into vs out of English, class-level 1-AUC |
 
+## Figure style
+
+Figures follow token-cost-equity's plots: the same brand colour per lab (`equitylib/palette.py`, taken from `MODEL_COLOR_OVERRIDES` in its `plot_ratio_flores200.py`; xAI and MiniMax have no upstream colour and were added), Arial with a DejaVu Sans fallback, 12.5 pt bold left-aligned titles, light grey grids and no tick marks. Models of one lab share a colour and are told apart by dash pattern (upstream's convention) and direct labels. A test (`tests/test_palette.py`) keeps the colours equal to upstream's. Several brand colours are close (the blues of Meta, Z.ai, DeepSeek and Moonshot, and the greens of Google and OpenAI), so read lines with their labels.
+
 ## Definitions and caveats
 
 - **pass**: sentence-level chrF++ above 50 (the data is on a 0 to 100 scale; this is 0.5 on a 0 to 1 scale), first sample only.

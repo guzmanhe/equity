@@ -21,7 +21,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     cum = C.cumulative_mean(pooled, order)
     K.save_table(cum.assign(language_added=order), out, "direction_cumulative_pooled")
     fig, ax = P.new_axes((10.5, 6.0))
-    for col, c in zip(cum.columns, ("#257de0", "#f47230")):
+    for col, c in zip(cum.columns, (P.BLUE, P.BROWN)):
         ax.plot(cum.index, cum[col], color=c, lw=2.4)
         ax.annotate(f"{col} {cum[col].iloc[-1]:.1f}", (cum.index.max(), cum[col].iloc[-1]), xytext=(6, 0), textcoords="offset points",
                     va="center", fontsize=9, color=P.INK, annotation_clip=False)
