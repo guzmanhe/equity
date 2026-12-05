@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Average pass% as languages are added</title>
+<style>
+:root{--bg:#fff;--ink:#191919;--mute:#666;--grid:#e7e7e7;--axis:#c2c2c2;--surf:#fff;--other:#8a8a8a;
+--s1:#f47230;--s2:#257de0;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac}
+@media(prefers-color-scheme:dark){:root{--bg:#191919;--ink:#efefef;--mute:#9c9c9c;--grid:#303030;--axis:#474747;--surf:#191919;--other:#8a8a8a;
+--s1:#e76624;--s2:#338ced;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 20px}
+h1{font-size:20px;margin:0 0 4px}p.sub{margin:0 0 10px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:13px;margin:0 0 6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2.5px solid;margin-right:6px;vertical-align:3px}
+svg{width:100%;height:auto;display:block}text{fill:var(--mute);font-size:12px}
+#tip{position:fixed;pointer-events:none;background:var(--surf);color:var(--ink);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:12px;display:none;box-shadow:0 2px 8px #0003;line-height:1.35}
+#tip table{border-collapse:collapse}#tip td{padding:0 0 0 10px}#tip td:first-child{padding:0}
+button{margin:10px 0;background:none;border:1px solid var(--axis);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}
+table.d{border-collapse:collapse;width:100%;display:none;font-size:13px}table.d th,table.d td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid)}table.d th:first-child,table.d td:first-child{text-align:left}
+.note{color:var(--mute);font-size:12.5px;margin-top:8px}
+</style></head><body><main>
+<h1>Average pass% as languages are added</h1>
+<p class="sub">FLORES-200, direction __DIR__. Languages are added from most to least resourced (Common Crawl pages, then speakers). For each N, the line is the mean pass@1 over the first N languages, where a sentence passes if its chrF++ is above __THRESH__.</p>
+<div class="legend" id="lg"></div>
+<svg id="c" role="img" aria-label="Average pass rate versus number of languages included, one line per model"></svg>
+<button id="tb">Show table</button>
+<table class="d" id="t"></table>
+<p class="note">Language order is the <code>cc_spk_rank</code> list from the clear-coalition-ai token-cost-equity repository. English is not a target in this run and ajp_Arab has no rank in that list, so both are left out: N runs to 202. Each language counts equally. Hover the chart to read every model at a given N and see which language was added. Gray lines are the other labs.</p>
+<div id="tip"></div></main>
+<script>
+const D=__DATA__,L=__LANGS__,models=Object.keys(D),K=L.length;
+const lab=m=>m.split('/')[1],fam=m=>m.split('/')[0];
+const FAM={'anthropic':['var(--s1)','Anthropic'],'google':['var(--s2)','Google'],'meta':['var(--s3)','Meta'],'openai':['var(--s4)','OpenAI'],'qwen':['var(--s5)','Qwen']};
+const colour=m=>(FAM[fam(m)]||['var(--other)'])[0];
+const W=1045,H=560,m={l:56,r:215,t:14,b:50},iw=W-m.l-m.r,ih=H-m.t-m.b;
+const svg=document.getElementById('c'),tip=document.getElementById('tip'),ns='http://www.w3.org/2000/svg';
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+function e(t,a,tx,p){const n=document.createElementNS(ns,t);for(const k in a)n.setAttribute(k,a[k]);if(tx!=null)n.textContent=tx;(p||svg).appendChild(n);return n}
+const all=models.flatMap(k=>D[k].filter(v=>v!=null)),y0=0,y1=Math.ceil(Math.max(...all)/10)*10;
+const X=n=>m.l+(n-1)/(K-1)*iw,Y=v=>m.t+(1-(v-y0)/(y1-y0))*ih;
+for(let v=y0;v<=y1;v+=10){e('line',{x1:m.l,x2:m.l+iw,y1:Y(v),y2:Y(v),stroke:'var(--grid)'});e('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},v+'%')}
+[1,25,50,75,100,125,150,175,K].forEach(n=>{e('line',{x1:X(n),x2:X(n),y1:m.t+ih,y2:m.t+ih+4,stroke:'var(--axis)'});e('text',{x:X(n),y:m.t+ih+18,'text-anchor':'middle'},n)});
+e('line',{x1:m.l,x2:m.l+iw,y1:m.t+ih,y2:m.t+ih,stroke:'var(--axis)'});
+e('text',{x:m.l+iw/2,y:H-8,'text-anchor':'middle'},'Number of languages in set (most resourced first)');
+e('text',{x:14,y:m.t+ih/2,'text-anchor':'middle',transform:`rotate(-90 14 ${m.t+ih/2})`},'Average pass@1 over the set (%)');
+const path=k=>{let d='',pen=false;D[k].forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i+1).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
+// grey first so coloured lines draw on top
+const ord=models.slice().sort((a,b)=>(FAM[fam(a)]?1:0)-(FAM[fam(b)]?1:0));
+ord.forEach(k=>e('path',{d:path(k),fill:'none',stroke:colour(k),'stroke-width':FAM[fam(k)]?2:1.4,'stroke-opacity':FAM[fam(k)]?1:.8,'stroke-linejoin':'round'}));
+// direct labels at the right, packed to avoid overlap
+const lastv=k=>{const a=D[k];for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i]};
+const lb=models.map(k=>({k,y:Y(lastv(k)),v:lastv(k)})).sort((a,b)=>a.y-b.y);
+for(let i=1;i<lb.length;i++)if(lb[i].y-lb[i-1].y<13)lb[i].y=lb[i-1].y+13;
+const over=lb[lb.length-1].y-(m.t+ih);if(over>0)lb.forEach(o=>o.y-=over);
+lb.forEach(o=>{e('line',{x1:X(K)+2,x2:X(K)+10,y1:Y(o.v),y2:o.y,stroke:colour(o.k),'stroke-width':1});e('text',{x:X(K)+13,y:o.y+4,fill:'var(--ink)',style:'fill:var(--ink)'},`${lab(o.k)} ${o.v.toFixed(1)}`)});
+// legend
+const lg=document.getElementById('lg');Object.values(FAM).forEach(([c,n])=>lg.insertAdjacentHTML('beforeend',`<span><i style="border-color:${c}"></i>${n}</span>`));lg.insertAdjacentHTML('beforeend','<span><i style="border-color:var(--other)"></i>Other labs</span>');
+// hover crosshair
+const cross=e('line',{y1:m.t,y2:m.t+ih,stroke:'var(--axis)','stroke-dasharray':'3 3',visibility:'hidden'});
+const dots=models.map(k=>e('circle',{r:3.5,fill:colour(k),stroke:'var(--surf)','stroke-width':1.5,visibility:'hidden'}));
+const hit=e('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'transparent'});
+function at(ev){const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;const n=Math.max(1,Math.min(K,Math.round((px-m.l)/iw*(K-1))+1));
+ cross.setAttribute('x1',X(n));cross.setAttribute('x2',X(n));cross.setAttribute('visibility','visible');
+ const rows=models.map((k,i)=>({k,v:D[k][n-1],i})).filter(o=>o.v!=null).sort((a,b)=>b.v-a.v);
+ models.forEach((k,i)=>{const v=D[k][n-1];if(v==null)dots[i].setAttribute('visibility','hidden');else{dots[i].setAttribute('cx',X(n));dots[i].setAttribute('cy',Y(v));dots[i].setAttribute('visibility','visible')}});
+ tip.innerHTML=`<b>N = ${n}</b> (added: ${L[n-1][2]}, ${L[n-1][1]})<table>`+rows.map(o=>`<tr><td><span style="color:${colour(o.k)}">&#9632;</span> ${lab(o.k)}</td><td>${o.v.toFixed(1)}%</td></tr>`).join('')+'</table>';
+ tip.style.display='block';tip.style.left=Math.min(ev.clientX+16,innerWidth-250)+'px';tip.style.top=Math.max(8,Math.min(ev.clientY-20,innerHeight-tip.offsetHeight-8))+'px'}
+hit.addEventListener('mousemove',at);hit.addEventListener('mouseleave',()=>{tip.style.display='none';cross.setAttribute('visibility','hidden');dots.forEach(d=>d.setAttribute('visibility','hidden'))});
+// table view
+const marks=[1,5,10,25,50,100,150,K],t=document.getElementById('t');
+t.innerHTML='<thead><tr><th>Model</th>'+marks.map(n=>`<th>N=${n}</th>`).join('')+'</tr></thead><tbody>'+models.slice().sort((a,b)=>lastv(b)-lastv(a)).map(k=>`<tr><td>${k}</td>`+marks.map(n=>`<td>${D[k][n-1]==null?'':D[k][n-1].toFixed(1)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+document.getElementById('tb').onclick=function(){const o=t.style.display==='table';t.style.display=o?'none':'table';this.textContent=o?'Show table':'Hide table'};
+</script></body></html>

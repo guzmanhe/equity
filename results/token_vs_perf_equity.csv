@@ -1,0 +1,17 @@
+model_id,tokenizer,match,n_langs,token_gini,token_max_min,one_minus_auc2,avg_pass
+google/gemini-4-carbon,gemini-4-carbon,exact,202,0.1603,5.39,0.5311,43.89
+google/gemini-4-argon,gemini-4-carbon,proxy,202,0.1603,5.39,0.5373,43.27
+moonshotai/kimi-k3.1-pro,moonshotai/Kimi-K3.1-Pro,exact,202,0.1992,11.34,0.6029,34.71
+anthropic/claude-fable-5.2,claude-fable-5-2,exact,202,0.2029,8.35,0.5129,46.71
+anthropic/claude-opus-5.5,claude-opus-5-5,exact,202,0.2029,8.35,0.54,43.0
+meta/muse-wonder,muse-wonder-1.0,exact,202,0.2111,8.69,0.5242,42.58
+meta/muse-spark-open,meta-models/Muse-Spark-Open-816B-A42B,exact,202,0.2118,8.74,0.572,40.8
+deepseek/deepseek-v4-pro-0813,deepseek-ai/DeepSeek-V4-Pro-0813,exact,202,0.23,10.56,0.5611,38.89
+openai/gpt-6-astra,gpt-6-astra,exact,202,0.2333,11.23,0.566,41.4
+qwen/qwen3.8-max-0902,Qwen/Qwen3.8-27B,proxy,202,0.2386,13.08,0.5697,39.03
+qwen/qwen3.8-max-prime,Qwen/Qwen3.8-27B,proxy,202,0.2386,13.08,0.5716,38.84
+x-ai/grok-4.7,grok-4.7,exact,202,0.2421,11.95,0.5437,40.63
+cohere/command-a-plus,CohereLabs/command-a-plus-05-2026-bf16,exact,202,0.3022,13.19,0.5802,15.98
+z-ai/glm-5.3,zai-org/GLM-5.3,exact,202,0.3025,13.2,0.6572,31.28
+z-ai/glm-5.3-prime,zai-org/GLM-5.3,proxy,202,0.3025,13.2,0.6581,31.19
+minimax/minimax-m3,MiniMaxAI/MiniMax-M3.1-Flash,proxy,202,0.3427,16.5,0.6534,29.66
