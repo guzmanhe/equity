@@ -32,7 +32,7 @@ All results are **English to X**. The X to English per-model results (`x2en-2026
 
 - `code/gmmlu_analysis.py` -> `results/gmmlu/`: Global-MMLU Lite accuracy per model and language, accuracy gap, cumulative curve in resource order, CS vs CA gap, agreement with FLORES.
 - `code/bouquet_analysis.py` -> `results/bouquet/`: the facebook/bouquet `mt_benchmark_micro` scores (10 models, 1,062 pairs each, one sentence per pair), by direction, metric agreement, and a cross-check against FLORES. The Bouquet input files are not included; download them from the Space at `data/mt_benchmark_micro/`.
-- `code/bouquet_cumulative.py` -> `results/bouquet/bouquet_cumulative_{xeng,engx}.*`: average pass% (chrF++ > 50) as Bouquet languages are added. Languages matching the token-cost-equity `cc_spk_rank` list come first in that order; unmatched languages follow alphabetically (`bouquet_language_order.csv`).
+- `code/bouquet_cumulative.py` -> `results/bouquet/bouquet_cumulative_{xeng,engx}.*`: average pass% (chrF++ > 50) as Bouquet languages are added. Languages matching the token-cost-equity `cc_spk_rank` list come first in that order (143 exact plus 15 near matches: dialect tag, same language in another script, or macrolanguage member; each is listed with its target in `bouquet_language_order.csv`); the 116 unmatched languages follow alphabetically.
 
 ## Inputs (not included)
 
