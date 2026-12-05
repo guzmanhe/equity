@@ -1,0 +1,17 @@
+model,mean,q25,median,q75,min,max,n_zero,n_langs,reproduces_references
+anthropic/claude-fable-5.2,0.92673,0.92,0.95,0.97,0.56,1.0,0,202,True
+anthropic/claude-opus-5.5,0.84851,0.8025,0.9,0.94,0.34,0.99,0,202,True
+google/gemini-4-carbon,0.76446,0.69,0.825,0.9,0.22,0.98,0,202,False
+google/gemini-4-argon,0.76297,0.6825,0.82,0.8975,0.2,0.98,0,202,False
+openai/gpt-6-astra,0.73941,0.66,0.8,0.88,0.12,0.97,0,202,False
+meta/muse-wonder,0.69663,0.58,0.79,0.88,0.03,0.99,0,202,False
+qwen/qwen3.8-max-0902,0.67193,0.53,0.78,0.87,0.01,0.99,0,202,False
+meta/muse-spark-open,0.67406,0.5325,0.78,0.8675,0.01,0.98,0,202,False
+qwen/qwen3.8-max-prime,0.66847,0.52,0.77,0.87,0.0,0.98,1,202,False
+deepseek/deepseek-v4-pro-0813,0.65955,0.4725,0.77,0.87,0.0,0.99,1,202,False
+z-ai/glm-5.3,0.62322,0.38,0.75,0.85,0.0,0.98,1,202,False
+x-ai/grok-4.7,0.65787,0.485,0.75,0.86,0.02,0.97,0,202,False
+z-ai/glm-5.3-prime,0.61059,0.38,0.735,0.84,0.0,0.98,2,202,False
+moonshotai/kimi-k3.1-pro,0.61441,0.3625,0.73,0.85,0.0,0.98,1,202,False
+minimax/minimax-m3,0.55059,0.2025,0.67,0.82,0.0,0.97,4,202,False
+cohere/command-a-plus,0.22946,0.0325,0.225,0.3875,0.0,0.6,27,202,False

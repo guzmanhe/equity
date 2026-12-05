@@ -56,15 +56,16 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         summary[direction] = {"languages": len(order), "ranked": n_ranked,
                               "exact": int((order.match_type == "exact").sum()), "near": int((order.match_type == "near").sum())}
 
-    # cross-check with our FLORES scores on the two shared models (eng->x)
-    fl = io.wide(df, "flores", "chrfpp", "en-x")
+    # cross-check with our FLORES scores on the models both benchmarks cover, in both directions
     rows = []
-    for bm, fm in io.bouquet_aliases(df).items():       # models present in both benchmarks (data/model_aliases.csv)
-        j = pd.concat([ex[bm].rename("bouquet"), fl[fm].rename("flores")], axis=1, join="inner").dropna()
-        rows.append(dict(bouquet_model=bm, fgeval_model=fm, shared_languages=len(j), rank_corr=C.spearman(j.bouquet, j.flores),
-                         mean_bouquet=j.bouquet.mean(), mean_flores=j.flores.mean()))
+    for bdir, fdir in (("eng-x", "en-x"), ("x-eng", "x-en")):
+        bw, fw = io.wide(df, "bouquet", "chrfpp", bdir), io.wide(df, "flores", "chrfpp", fdir)
+        for bm, fm in io.bouquet_aliases(df).items():       # models present in both benchmarks (data/model_aliases.csv)
+            j = pd.concat([bw[bm].rename("bouquet"), fw[fm].rename("flores")], axis=1, join="inner").dropna()
+            rows.append(dict(direction=fdir, bouquet_model=bm, fgeval_model=fm, shared_languages=len(j), rank_corr=C.spearman(j.bouquet, j.flores),
+                             mean_bouquet=j.bouquet.mean(), mean_flores=j.flores.mean()))
     K.save_table(pd.DataFrame(rows), out, "bouquet_vs_flores_crosscheck", index=False)
-    return {"figures": figs, "languages": summary, "crosscheck_rank_corr": [round(r["rank_corr"], 2) for r in rows]}
+    return {"figures": figs, "languages": summary, "crosscheck_rank_corr": {f"{r['direction']} {r['bouquet_model']}": round(r["rank_corr"], 2) for r in rows}}
 
 
 if __name__ == "__main__":

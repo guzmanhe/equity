@@ -1,4 +1,4 @@
-"""pass@1 (sentence chrF++ above a threshold, first sample) distributions across languages, per model."""
+"""pass@1 (sentence chrF++ above a threshold, first sample) distributions across languages, per model, both directions."""
 from pathlib import Path
 
 import pandas as pd
@@ -12,24 +12,29 @@ THRESHOLDS = (30, 40, 50, 60)
 
 
 def run(df: pd.DataFrame, out: Path) -> dict:
-    w = K.flores(df, "pass_rate_50")
-    s = C.distribution_summary(w)
-    s["n_langs"] = w.notna().sum()
-    s = s.sort_values("median", ascending=False)
-    s.index.name = "model"
-    K.save_table(s, out, "pass_at_1_summary")
-    X.write_long(X.per_language_long(w, "pass_rate_50"), out, "pass_rate_by_language_flores200_enx")
+    figs, rho = [], {}
+    for d in K.DIRECTIONS:
+        w, sfx, fl = K.flores(df, "pass_rate_50", d), K.suffix(d), K.flagged(df, d)
+        s = C.distribution_summary(w)
+        s["n_langs"] = w.notna().sum()
+        s["reproduces_references"] = s.index.isin(fl)
+        s = s.sort_values("median", ascending=False)
+        s.index.name = "model"
+        K.save_table(s, out, f"pass_at_1_summary{sfx}")
+        X.write_long(X.per_language_long(w, "pass_rate_50"), out, f"pass_rate_by_language_flores200_{K.tag(d)}")
 
-    fig, ax = P.new_axes((9.5, 7.0))
-    P.strip_box(ax, w, order=s.index, xlabel="Per-language pass@1 (share of sentences with chrF++ > 50)")
-    ax.set_title("pass@1 across languages, by model")
-    p = P.save(fig, K.fig_path(out, "pass_at_1_distribution"))
+        fig, ax = P.new_axes((9.5, 7.0))
+        P.strip_box(ax, w, order=s.index, flagged=fl, xlabel="Per-language pass@1 (share of sentences with chrF++ > 50)")
+        ax.set_title(f"pass@1 across languages, by model: {K.DIRECTION_LABEL[d]}")
+        if fl:
+            P.dagger_note(fig)
+        figs.append(P.save(fig, K.fig_path(out, f"pass_at_1_distribution{sfx}")).name)
 
-    # sensitivity to the threshold: does the model ranking change?
-    mean_by_t = pd.DataFrame({t: K.flores(df, f"pass_rate_{t}").mean() for t in THRESHOLDS})
-    rho = {t: C.spearman(mean_by_t[50], mean_by_t[t]) for t in THRESHOLDS}
-    K.save_table(mean_by_t.rename(columns=lambda t: f"mean_pass_{t}"), out, "pass_at_1_threshold_sensitivity")
-    return {"table": "pass_at_1_summary.csv", "figure": p.name, "rank_corr_vs_threshold_50": {t: round(v, 3) for t, v in rho.items()}}
+        # sensitivity to the threshold: does the model ranking change?
+        mean_by_t = pd.DataFrame({t: K.flores(df, f"pass_rate_{t}", d).mean() for t in THRESHOLDS})
+        rho[d] = {t: round(C.spearman(mean_by_t[50], mean_by_t[t]), 3) for t in THRESHOLDS}
+        K.save_table(mean_by_t.rename(columns=lambda t: f"mean_pass_{t}"), out, f"pass_at_1_threshold_sensitivity{sfx}")
+    return {"figures": figs, "rank_corr_vs_threshold_50": rho}
 
 
 if __name__ == "__main__":

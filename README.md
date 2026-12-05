@@ -6,7 +6,7 @@ It combines four sources into **one file** and regenerates every table and figur
 
 | source | what | access |
 |---|---|---|
-| [`African-Languages-Lab/fgeval-main-2026-11`](https://huggingface.co/datasets/African-Languages-Lab/fgeval-main-2026-11) | FLORES-200 English to X (16 models, 203 languages) and Global-MMLU Lite (23 languages), plus pooled X to en results from `sotm-2026-12` | gated: request access, then set `HF_TOKEN` |
+| [`African-Languages-Lab/fgeval-main-2026-11`](https://huggingface.co/datasets/African-Languages-Lab/fgeval-main-2026-11) | FLORES-200 English to X (`main-2026-11`) and X to English (`x2en-2026-12`), 16 models and 203 languages each; Global-MMLU Lite (23 languages); the English-to-X re-run of two re-routed models (`en2x-reroute-2026-12`); pooled results from `sotm-2026-12` | gated: request access, then set `HF_TOKEN` |
 | [`facebook/bouquet`](https://huggingface.co/spaces/facebook/bouquet) `mt_benchmark_micro` | 10 models, 1,062 language pairs each (one sentence per pair) | public |
 | [`clear-coalition-ai/token-cost-equity`](https://github.com/clear-coalition-ai/token-cost-equity) | tokens per language and tokenizer, and the language ranking `cc_spk_rank` | public |
 
@@ -89,9 +89,10 @@ One measurement per row; columns `source, direction, model, lang, src_lang, tgt_
 
 | source | rows describe |
 |---|---|
-| `flores` | per model and target language (direction `en-x`): `chrfpp`, `spbleu`, `fail_rate`, `flagged_rate`, `chrfpp_clean_subset`, `pass_rate_{30,40,50,60}` (share of first-sample sentences with sentence chrF++ above the threshold) |
+| `flores` | per model and language, direction `en-x` (language = target), `x-en` (language = source) or `en-x-reroute` (the two re-routed models, scores only): `chrfpp`, `spbleu`, `fail_rate`, `flagged_rate`, `chrfpp_clean_subset`, `pass_rate_{30,40,50,60}` (share of first-sample sentences with sentence chrF++ above the threshold) |
 | `gmmlu` | per model and language: `accuracy`, `acc_cs`, `acc_ca`, `unparseable_rate` |
-| `cost` | per model: `usd_total` (all attempts) and `usd_per_1k_translations` |
+| `cost` | per model and direction: `usd_total` (all attempts) and `usd_per_1k_translations` |
+| `reference_match` | share of a model's outputs identical to the English reference (`exact_match_rate`, by Joshi class and `all`) |
 | `tokens`, `tokenizer_map` | token counts per tokenizer and language; evaluated model to tokenizer (`exact` or `proxy`) |
 | `bouquet` | per model and language pair: `chrfpp`, `metricx`, `glotlid_score`, `glotlid_x_metricx` |
 | `sotm_pooled`, `sotm_class` | pooled X to en and en to X per language; per-model scores by Joshi class |
@@ -113,13 +114,13 @@ The full schema is in the docstring of `equitylib/build.py`.
 
 | module | produces |
 |---|---|
-| `a01_chrf_gap` | 1-AUC on chrF++, gap vs cost, gap vs quality |
-| `a02_pass_at_1` | pass@1 distributions across languages, threshold sensitivity |
-| `a03_cumulative` | average pass% and 1-AUC2 as languages are added; pass% vs 1-AUC2 |
+| `a01_chrf_gap` | 1-AUC on chrF++, gap vs cost, gap vs quality (both directions) |
+| `a02_pass_at_1` | pass@1 distributions across languages, threshold sensitivity (both directions) |
+| `a03_cumulative` | average pass% and 1-AUC2 as languages are added; pass% vs 1-AUC2 (both directions) |
 | `a04_tokenization` | token Gini / max-min vs performance equity; cumulative token Gini and ratio (upstream schema) |
 | `a05_gmmlu` | Global-MMLU accuracy by model and language, curve, link to translation |
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
-| `a07_direction` | pooled into vs out of English, class-level 1-AUC |
+| `a07_direction` | into vs out of English per model: mean chrF++ and 1-AUC2 in both directions, pooled cumulative curves, gap by Joshi class |
 
 ## Figure style
 
@@ -129,9 +130,9 @@ Figures follow token-cost-equity's plots: the same brand colour per lab (`equity
 
 - **pass**: sentence-level chrF++ above 50 (the data is on a 0 to 100 scale; this is 0.5 on a 0 to 1 scale), first sample only.
 - **Language set**: the 202 evaluated target languages that have a resource rank. English is not a target in the English-to-X run, and `ajp_Arab` has no rank in token-cost-equity.
-- **All model-level results are English to X.** The X to en run (`x2en-2026-12`) is not published per model and language yet; `a07_direction` uses only pooled and class-level numbers.
+- **Both directions are analysed** (English to X; X to English, files with an `_xen` suffix). `claude-fable-5.2` and `claude-opus-5.5` reproduce English FLORES references verbatim in their X to English output (28.9% and 7.7% of sentences, against 2.3% or less for the others), so their X to English scores reflect recall: they are marked with a dagger and left out of frontiers and pooled curves. A model is flagged when more than 5% of its outputs equal the reference.
+- For the two models that changed provider between the runs (`deepseek-v4-pro-0813`, `gemini-4-argon`), the direction comparison uses the English-to-X re-run on the new provider, so both directions use the same provider.
 - **1-AUC and 1-AUC2 measure unevenness, not quality.** They use each model's own best language as the reference, so a model with a weak best language looks even, and they nearly mirror the average when the best language is near a ceiling. Report them with the level.
-- `claude-fable-5.2` and `claude-opus-5.5` reproduce English FLORES references verbatim in X to en output, so their X to en scores largely reflect recall.
 - Five models use a related model's tokenizer as a stand-in (`proxy`); the exact-match subset is the safer comparison.
 - FLORES has 100 sentences per language and Bouquet one, so single-language numbers are noisy.
 - Cost counts all attempts including retries.

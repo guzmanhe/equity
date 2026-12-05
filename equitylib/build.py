@@ -18,10 +18,13 @@ Sources and their metrics
 language        cc_spk_rank (label = name, note = ISO 639-3), joshi_class; one row per language
 language_map    Global-MMLU code -> FLORES code (``lang`` = GMMLU code, ``label`` = FLORES code)
 flores          chrfpp, spbleu, fail_rate, flagged_rate, chrfpp_clean_subset, pass_rate_{30,40,50,60}
-                per (model, target language), direction en-x. ``pass_rate_T`` = share of the language's
-                first-sample sentences with sentence chrF++ > T (n = sentences)
+                per (model, language). Direction ``en-x`` (lang = target), ``x-en`` (lang = source language) and
+                ``en-x-reroute`` (the two models re-run on their new providers; scores only).
+                ``pass_rate_T`` = share of the language's first-sample sentences with sentence chrF++ > T
 gmmlu           accuracy, acc_cs, acc_ca, unparseable_rate per (model, language)
-cost            usd_total (all attempts, retries included) and usd_per_1k_translations per model
+cost            usd_total (all attempts, retries included) and usd_per_1k_translations per model and direction
+reference_match exact_match_rate: share of a model's outputs identical to the English FLORES reference (label = Joshi
+                class or ``all``); high values in direction ``x-en`` mean the model recalls the references
 tokens          token_count per (tokenizer, language) for the tokenizers used by the evaluated models
 tokenizer_map   evaluated model -> tokenizer (label), value 1 = same model id, 0 = related-model proxy; from data/model_aliases.csv
 model_alias     evaluated model -> Bouquet model name (label), where the model is in both benchmarks
@@ -98,29 +101,40 @@ def language_rows(tok: pd.DataFrame, feats: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([_block("language", ranks), _block("language", j), _block("language_map", maprows)], ignore_index=True)
 
 
-def flores_rows(mt: pd.DataFrame, feats: pd.DataFrame) -> pd.DataFrame:
-    """FLORES en->X: corpus-level scores from mt_by_direction plus sentence-level pass rates at several thresholds."""
+def flores_rows(mt: pd.DataFrame, feats: pd.DataFrame | None = None, direction: str = "en-x") -> pd.DataFrame:
+    """FLORES scores per (model, language): corpus-level scores from mt_by_direction and, when sentence-level features
+    are given, pass rates at several chrF++ thresholds. ``lang`` is the target language for ``en-x`` and the source
+    language for ``x-en``; ``en-x-reroute`` is the English-to-X re-run of the two re-routed models (scores only)."""
     scores = _long(mt, "flores", ["model_id", "lang", "n"],
-                   ["chrfpp", "spbleu", "fail_rate", "flagged_rate", "chrfpp_clean_subset"], direction="en-x")
+                   ["chrfpp", "spbleu", "fail_rate", "flagged_rate", "chrfpp_clean_subset"], direction=direction)
+    if feats is None:
+        return scores
     f = feats[(feats.task == "flores") & (feats.repeat_idx == 0)]
     parts = []
     for t in THRESHOLDS:
         g = (f.assign(p=f.sent_chrfpp > t).groupby(["model_id", "lang"])
              .agg(value=("p", "mean"), n=("p", "size")).reset_index())
         parts.append(g.assign(metric=f"pass_rate_{t}"))
-    return pd.concat([scores, _block("flores", pd.concat(parts, ignore_index=True), direction="en-x")], ignore_index=True)
+    return pd.concat([scores, _block("flores", pd.concat(parts, ignore_index=True), direction=direction)], ignore_index=True)
 
 
 def gmmlu_rows(mc: pd.DataFrame) -> pd.DataFrame:
     return _long(mc, "gmmlu", ["model_id", "lang", "n"], ["accuracy", "acc_cs", "acc_ca", "unparseable_rate"])
 
 
-def cost_rows(cost: pd.DataFrame) -> pd.DataFrame:
+def cost_rows(cost: pd.DataFrame, direction: str = "en-x") -> pd.DataFrame:
     n = FLORES_SENTENCES_PER_LANGUAGE * 203
     c = cost[["model_id", "usd"]]
-    return pd.concat([_block("cost", c.assign(metric="usd_total", value=c["usd"], n=n)),
-                      _block("cost", c.assign(metric="usd_per_1k_translations", value=c["usd"] / n * 1000, n=n))],
+    return pd.concat([_block("cost", c.assign(metric="usd_total", value=c["usd"], n=n), direction=direction),
+                      _block("cost", c.assign(metric="usd_per_1k_translations", value=c["usd"] / n * 1000, n=n), direction=direction)],
                      ignore_index=True)
+
+
+def reference_rows(ref: pd.DataFrame, direction: str) -> pd.DataFrame:
+    """How often a model's output equals the English FLORES reference verbatim (share of outputs, by Joshi class)."""
+    cols = [c for c in ref.columns if c not in ("model_id", "n")]
+    m = ref.melt(id_vars=["model_id", "n"], value_vars=cols, var_name="label", value_name="value")
+    return _block("reference_match", m.assign(metric="exact_match_rate"), direction=direction)
 
 
 def token_rows(tok: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
@@ -171,17 +185,22 @@ def build(raw_dir: str | Path = "data/raw", aliases: str | Path = ALIASES_PATH) 
     """Read the raw files under ``raw_dir`` and return the consolidated long table."""
     raw = Path(raw_dir)
     hf = raw / "hf"
+    cols = ["model_id", "task", "lang", "repeat_idx", "sent_chrfpp", "joshi_class"]
     tok = pd.read_csv(raw / "github" / "flores200_token_counts_langinfo.csv")
-    feats = pd.read_parquet(hf / "output_features.parquet",
-                            columns=["model_id", "task", "lang", "repeat_idx", "sent_chrfpp", "joshi_class"])
-    mt = pd.read_csv(hf / "mt_by_direction.csv")
-    mc = pd.read_csv(hf / "mc_by_language.csv")
-    cost = pd.read_csv(hf / "cost_quality_flores.csv")
-    dl = pd.read_csv(hf / "direction_languages.csv")
-    rc = pd.read_csv(hf / "resource_cliff.csv")
-
-    parts = [language_rows(tok, feats[feats.task == "flores"]), flores_rows(mt, feats), gmmlu_rows(mc),
-             cost_rows(cost), token_rows(tok, load_aliases(aliases)), sotm_rows(dl, rc), bouquet_rows(raw), provenance_rows(raw)]
+    feats = pd.read_parquet(hf / "output_features.parquet", columns=cols)
+    x2en_feats = pd.read_parquet(hf / "x2en_output_features.parquet", columns=cols)
+    parts = [language_rows(tok, feats[feats.task == "flores"]),
+             flores_rows(pd.read_csv(hf / "mt_by_direction.csv"), feats, "en-x"),
+             flores_rows(pd.read_csv(hf / "x2en_mt_by_direction.csv"), x2en_feats, "x-en"),
+             flores_rows(pd.read_csv(hf / "en2x_reroute_mt_by_direction.csv"), None, "en-x-reroute"),
+             gmmlu_rows(pd.read_csv(hf / "mc_by_language.csv")),
+             cost_rows(pd.read_csv(hf / "cost_quality_flores.csv"), "en-x"),
+             cost_rows(pd.read_csv(hf / "x2en_cost_quality_flores.csv"), "x-en"),
+             reference_rows(pd.read_csv(hf / "main_reference_exact_match.csv"), "en-x"),
+             reference_rows(pd.read_csv(hf / "x2en_reference_exact_match.csv"), "x-en"),
+             token_rows(tok, load_aliases(aliases)),
+             sotm_rows(pd.read_csv(hf / "direction_languages.csv"), pd.read_csv(hf / "resource_cliff.csv")),
+             bouquet_rows(raw), provenance_rows(raw)]
     df = pd.concat(parts, ignore_index=True)
     df["value"] = df["value"].round(6)
     return df.sort_values(["source", "direction", "model", "lang", "src_lang", "tgt_lang", "metric"],

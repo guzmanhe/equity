@@ -15,8 +15,16 @@ from .palette import BLUE, BROWN, INK, MUTE, TEXT, color_of, lab_of, line_styles
 GRID, AXIS, LAB_COLORS, LAB_NAMES = PAL.GRID_Y, PAL.AXIS, PAL.LAB_COLORS, PAL.LAB_NAMES
 
 
-def short(model: str) -> str:
-    return model.split("/")[-1]
+DAGGER = "\u2020"
+
+
+def short(model: str, flagged=None) -> str:
+    """Display name; a dagger marks models in ``flagged`` (for example those that reproduce the English references)."""
+    return model.split("/")[-1] + (DAGGER if flagged is not None and model in flagged else "")
+
+
+def dagger_note(fig, text="\u2020 reproduces the English reference verbatim in its X to English output (recall), so its X to English scores are not comparable"):
+    fig.text(0.01, -0.01, text, fontsize=8, color=TEXT, ha="left", va="top")
 
 
 def style() -> None:
@@ -41,12 +49,13 @@ def new_axes(figsize=(9.5, 6.0)):
     return fig, ax
 
 
-def lab_legend(ax, models, loc="upper left", **kw):
-    """Legend of the labs present among ``models``, in the labs' brand colours."""
+def lab_legend(ax, models, loc=None, **kw):
+    """Legend of the labs present among ``models``, in the labs' brand colours, placed outside the axes (``loc`` is
+    accepted for compatibility and ignored: inside placement kept colliding with points)."""
     present = {lab_of(m) for m in models}
     labs = [l for l in list(LAB_COLORS) + ["other"] if l in present]          # palette order, not data order
     handles = [plt.Line2D([], [], marker="o", ls="", color=LAB_COLORS.get(l, PAL.MUTE), label=LAB_NAMES[l]) for l in labs]
-    return ax.legend(handles=handles, loc=loc, **kw)
+    return ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.01, 0.5), **kw)
 
 
 def save(fig, path: str | Path, dpi: int = 200) -> Path:
@@ -101,7 +110,7 @@ def label_points(ax, xs, ys, labels, priority=None, size=9, colors=None):
 
 # ---------------------------------------------------------------- chart types
 def scatter_models(ax, df, x, y, *, label="model", hollow=None, frontier=None, logx=False, xlabel=None, ylabel=None,
-                   fit=False, label_all=True, size=90):
+                   fit=False, label_all=True, size=90, flagged=None):
     """Scatter with one point per model, coloured by lab; ``hollow`` marks proxies; ``frontier`` draws a dashed front."""
     d = df.reset_index(drop=True)
     hollow = np.zeros(len(d), bool) if hollow is None else np.asarray(hollow, bool)
@@ -125,11 +134,11 @@ def scatter_models(ax, df, x, y, *, label="model", hollow=None, frontier=None, l
     if label_all:
         ax.margins(0.12)
         pr = (np.asarray(frontier, bool).astype(int) if frontier is not None else None)
-        label_points(ax, d[x].to_numpy(), d[y].to_numpy(), [short(m) for m in d[label]], priority=pr)
+        label_points(ax, d[x].to_numpy(), d[y].to_numpy(), [short(m, flagged) for m in d[label]], priority=pr)
 
 
 def cumulative_lines(ax, curve: pd.DataFrame, *, vline=None, vline_label=None, xlabel="Number of languages in the set",
-                     ylabel="", percent=False, right_labels=True, lw=1.8):
+                     ylabel="", percent=False, right_labels=True, lw=1.8, flagged=None):
     """One line per column of ``curve`` (index = N). Lines are labelled at the right end and packed to avoid overlap."""
     cols = list(curve.columns)
     styles = line_styles(cols)
@@ -157,13 +166,13 @@ def cumulative_lines(ax, curve: pd.DataFrame, *, vline=None, vline_label=None, x
         ys = [y - shift for y in ys]
         xr = curve.index.max()
         for (m, v), y in zip(last.items(), ys):
-            ax.annotate(f"{short(m)} {v * (100 if percent and curve.max().max() <= 1.5 else 1):.1f}"
-                        if percent else f"{short(m)} {v:.2f}", xy=(xr, v), xytext=(xr + (xr - curve.index.min()) * 0.035, y),
+            ax.annotate(f"{short(m, flagged)} {v * (100 if percent and curve.max().max() <= 1.5 else 1):.1f}"
+                        if percent else f"{short(m, flagged)} {v:.2f}", xy=(xr, v), xytext=(xr + (xr - curve.index.min()) * 0.035, y),
                         textcoords="data", fontsize=8.5, va="center", color=INK, annotation_clip=False,
                         arrowprops=dict(arrowstyle="-", color=color_of(m), lw=0.8, relpos=(0, 0.5), shrinkA=0, shrinkB=2))
 
 
-def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True):
+def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True, flagged=None):
     """Distribution over languages per model: jittered dots, box = middle half, thick tick = median."""
     order = list(order) if order is not None else list(wide.median().sort_values(ascending=False).index)
     rng = np.random.default_rng(0)
@@ -176,7 +185,7 @@ def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True):
         ax.add_patch(plt.Rectangle((q1, y - 0.32), q3 - q1, 0.64, fill=False, ec=INK, lw=1.0, zorder=3))
         ax.plot([md, md], [y - 0.32, y + 0.32], color=INK, lw=2.5, zorder=4)
     ax.set_yticks(range(len(order)))
-    ax.set_yticklabels([short(m) for m in order[::-1]])
+    ax.set_yticklabels([short(m, flagged) for m in order[::-1]])
     ax.grid(axis="y", visible=False)
     ax.set_xlabel(xlabel)
     if percent:

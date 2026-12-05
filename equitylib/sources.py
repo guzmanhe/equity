@@ -10,6 +10,9 @@ Sources (each pinned to a fixed revision in :mod:`equitylib.pins`)
      main-2026-11/results/tables/cost_quality_flores.csv  spend per model for the FLORES run
      sotm-2026-12/results/figures/direction_languages.csv pooled X->en and en->X per language
      sotm-2026-12/results/figures/resource_cliff.csv      per model x Joshi class scores (both directions)
+     x2en-2026-12/derived/...                          the FLORES X->English run (16 models): scores, per-sentence
+                                                       chrF++, cost, and how often models reproduce the references
+     en2x-reroute-2026-12/derived/scores/mt_by_direction.csv  English->X re-run of the two re-routed models
 2. Hugging Face Space ``facebook/bouquet``: ``data/mt_benchmark_micro/<model>/scores.csv`` (public).
 3. GitHub ``clear-coalition-ai/token-cost-equity``: FLORES token counts per tokenizer and language (with the
    language ranking ``cc_spk_rank``), plus its published ``gini_flores200.csv`` and ``ratio_flores200.csv``, which
@@ -64,12 +67,21 @@ def hf_files(rev: str) -> list[Source]:
         Source(f"{b}/main-2026-11/results/tables/cost_quality_flores.csv", "hf/cost_quality_flores.csv", True, "main", "results/tables/cost_quality_flores.csv"),
         Source(f"{b}/sotm-2026-12/results/figures/direction_languages.csv", "hf/direction_languages.csv", True, "sotm", "results/figures/direction_languages.csv"),
         Source(f"{b}/sotm-2026-12/results/figures/resource_cliff.csv", "hf/resource_cliff.csv", True, "sotm", "results/figures/resource_cliff.csv"),
+        # X -> English run (16 models, 203 languages -> English)
+        Source(f"{b}/x2en-2026-12/derived/scores/mt_by_direction.csv", "hf/x2en_mt_by_direction.csv", True, "x2en", "derived/scores/mt_by_direction.csv"),
+        Source(f"{b}/x2en-2026-12/derived/output_features.parquet", "hf/x2en_output_features.parquet", True, "x2en", "derived/output_features.parquet"),
+        Source(f"{b}/x2en-2026-12/results/tables/cost_quality_flores.csv", "hf/x2en_cost_quality_flores.csv", True, "x2en", "results/tables/cost_quality_flores.csv"),
+        Source(f"{b}/x2en-2026-12/results/directions/reference_exact_match_x2en.csv", "hf/x2en_reference_exact_match.csv", True, "x2en", "results/directions/reference_exact_match_x2en.csv"),
+        Source(f"{b}/x2en-2026-12/results/directions/reference_exact_match_main.csv", "hf/main_reference_exact_match.csv", True, "x2en", "results/directions/reference_exact_match_main.csv"),
+        # English -> X re-run of the two models that changed provider for the X -> English run
+        Source(f"{b}/en2x-reroute-2026-12/derived/scores/mt_by_direction.csv", "hf/en2x_reroute_mt_by_direction.csv", True, "reroute", "derived/scores/mt_by_direction.csv"),
     ]
 
 
 def sums_urls(rev: str) -> dict[str, str]:
     b = _hf_base(rev)
-    return {"main": f"{b}/main-2026-11/SHA256SUMS", "sotm": f"{b}/sotm-2026-12/SHA256SUMS"}
+    return {"main": f"{b}/main-2026-11/SHA256SUMS", "sotm": f"{b}/sotm-2026-12/SHA256SUMS",
+            "x2en": f"{b}/x2en-2026-12/SHA256SUMS", "reroute": f"{b}/en2x-reroute-2026-12/SHA256SUMS"}
 
 
 def _headers(gated: bool, token: str | None) -> dict:
@@ -122,8 +134,12 @@ def resolve_latest(token: str | None = None) -> dict:
         r = requests.get(f"https://api.github.com/repos/{GITHUB_REPO}/commits/main", timeout=60)
         r.raise_for_status()
         out["TOKEN_COST_EQUITY_REV"] = r.json()["sha"]
-    except Exception:  # noqa: BLE001
-        out["TOKEN_COST_EQUITY_REV"] = "main"
+    except Exception:  # noqa: BLE001  (API blocked or rate limited: ask git instead)
+        try:
+            res = subprocess.run(["git", "ls-remote", f"https://github.com/{GITHUB_REPO}", "HEAD"], capture_output=True, text=True, check=True)
+            out["TOKEN_COST_EQUITY_REV"] = res.stdout.split()[0]
+        except Exception:  # noqa: BLE001
+            out["TOKEN_COST_EQUITY_REV"] = "main"
     return out
 
 

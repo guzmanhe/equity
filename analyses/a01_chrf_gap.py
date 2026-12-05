@@ -1,4 +1,4 @@
-"""1-AUC on chrF++ per model, against cost and against mean quality (FLORES en->X)."""
+"""1-AUC on chrF++ per model, against cost and against mean quality (FLORES, both directions)."""
 from pathlib import Path
 
 import pandas as pd
@@ -9,32 +9,41 @@ from analyses import _common as K
 
 
 def run(df: pd.DataFrame, out: Path) -> dict:
-    w = K.flores(df, "chrfpp")
-    cost = io.select(df, "cost", "usd_per_1k_translations").set_index("model")["value"]
-    t = pd.DataFrame({
-        "mean_chrfpp": w.mean(), "best_chrfpp": w.max(), "best_lang": C.best_language(w),
-        "one_minus_auc": C.gap_auc(w, scale=100), "usd_per_1k": cost.reindex(w.columns)})
-    t["on_cost_frontier"] = C.pareto_frontier(t, "usd_per_1k", "one_minus_auc").to_numpy()
-    t["on_quality_frontier"] = C.pareto_frontier(t, "mean_chrfpp", "one_minus_auc", x_better="high").to_numpy()
-    t = t.sort_values("one_minus_auc")
-    t.index.name = "model"
-    K.save_table(t, out, "chrf_gap_by_model")
-    d = t.reset_index()
+    figs, n_models = [], {}
+    for d in K.DIRECTIONS:
+        w, sfx, fl = K.flores(df, "chrfpp", d), K.suffix(d), K.flagged(df, d)
+        cost = io.select(df, "cost", "usd_per_1k_translations", d).set_index("model")["value"]
+        t = pd.DataFrame({
+            "mean_chrfpp": w.mean(), "best_chrfpp": w.max(), "best_lang": C.best_language(w),
+            "one_minus_auc": C.gap_auc(w, scale=100), "usd_per_1k": cost.reindex(w.columns)})
+        t["reproduces_references"] = t.index.isin(fl)
+        t["on_cost_frontier"] = K.frontier(t, "usd_per_1k", "one_minus_auc", fl)
+        t["on_quality_frontier"] = K.frontier(t, "mean_chrfpp", "one_minus_auc", fl, x_better="high")
+        t = t.sort_values("one_minus_auc")
+        t.index.name = "model"
+        K.save_table(t, out, f"chrf_gap_by_model{sfx}")
+        dd = t.reset_index()
+        lab = K.DIRECTION_LABEL[d]
 
-    fig, ax = P.new_axes()
-    P.scatter_models(ax, d, "usd_per_1k", "one_minus_auc", frontier=d.on_cost_frontier, logx=True,
-                     xlabel="Cost per 1,000 translations (USD, log scale)", ylabel="1-AUC on chrF++ (lower = more even)")
-    ax.set_title("Equity gap vs cost")
-    P.lab_legend(ax, d.model, loc="upper right")
-    p1 = P.save(fig, K.fig_path(out, "gap_vs_cost"))
+        fig, ax = P.new_axes()
+        P.scatter_models(ax, dd, "usd_per_1k", "one_minus_auc", frontier=dd.on_cost_frontier, logx=True, flagged=fl,
+                         xlabel=f"Cost per 1,000 translations (USD, log scale), {lab}", ylabel="1-AUC on chrF++ (lower = more even)")
+        ax.set_title(f"Equity gap vs cost, {lab}")
+        P.lab_legend(ax, dd.model, loc="upper right")
+        if fl:
+            P.dagger_note(fig)
+        figs.append(P.save(fig, K.fig_path(out, f"gap_vs_cost{sfx}")).name)
 
-    fig, ax = P.new_axes()
-    P.scatter_models(ax, d, "mean_chrfpp", "one_minus_auc", frontier=d.on_quality_frontier,
-                     xlabel="Mean chrF++ across languages", ylabel="1-AUC on chrF++ (lower = more even)")
-    ax.set_title("Equity gap vs mean quality")
-    P.lab_legend(ax, d.model, loc="upper right")
-    p2 = P.save(fig, K.fig_path(out, "gap_vs_quality"))
-    return {"table": "chrf_gap_by_model.csv", "figures": [p1.name, p2.name], "n_models": len(t)}
+        fig, ax = P.new_axes()
+        P.scatter_models(ax, dd, "mean_chrfpp", "one_minus_auc", frontier=dd.on_quality_frontier, flagged=fl,
+                         xlabel=f"Mean chrF++ across languages, {lab}", ylabel="1-AUC on chrF++ (lower = more even)")
+        ax.set_title(f"Equity gap vs mean quality, {lab}")
+        P.lab_legend(ax, dd.model, loc="upper right")
+        if fl:
+            P.dagger_note(fig)
+        figs.append(P.save(fig, K.fig_path(out, f"gap_vs_quality{sfx}")).name)
+        n_models[d] = len(t)
+    return {"figures": figs, "n_models": n_models}
 
 
 if __name__ == "__main__":

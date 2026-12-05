@@ -1,0 +1,17 @@
+model,avg_pass_pct,one_minus_auc2,best_lang_pass,n_langs_pass_zero,reproduces_references
+anthropic/claude-fable-5.2,92.67327,0.07327,100.0,0,True
+anthropic/claude-opus-5.5,84.85149,0.14149,99.0,0,True
+google/gemini-4-carbon,76.44554,0.21554,98.0,0,False
+google/gemini-4-argon,76.29703,0.21703,98.0,0,False
+openai/gpt-6-astra,73.94059,0.23059,97.0,0,False
+meta/muse-wonder,69.66337,0.29337,99.0,0,False
+meta/muse-spark-open,67.40594,0.30594,98.0,0,False
+qwen/qwen3.8-max-prime,66.84653,0.31153,98.0,1,False
+x-ai/grok-4.7,65.78713,0.31213,97.0,0,False
+qwen/qwen3.8-max-0902,67.19307,0.31807,99.0,0,False
+deepseek/deepseek-v4-pro-0813,65.95545,0.33045,99.0,1,False
+z-ai/glm-5.3,62.32178,0.35678,98.0,1,False
+moonshotai/kimi-k3.1-pro,61.44059,0.36559,98.0,1,False
+z-ai/glm-5.3-prime,61.05941,0.36941,98.0,2,False
+cohere/command-a-plus,22.94554,0.37054,60.0,27,False
+minimax/minimax-m3,55.05941,0.41941,97.0,4,False

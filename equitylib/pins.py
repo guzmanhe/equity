@@ -4,9 +4,9 @@ To move to newer upstream data run ``python scripts/download_data.py --latest``:
 downloads them and prints the lines to paste here. Then rebuild (``python run_all.py --refresh``) and commit the new
 ``data/equity_dataset.csv.gz``.
 """
-FGEVAL_REV = "7d374b82ccf47d93d0a57850d10522aa7f68f3ff"            # African-Languages-Lab/fgeval-main-2026-11
+FGEVAL_REV = "c87cc0983fbe24896a6f2443e15bea2bccfa8255"            # African-Languages-Lab/fgeval-main-2026-11
 BOUQUET_REV = "95aa81be001303427b8b1561b199d2d9b9338ab1"           # facebook/bouquet (Space)
-TOKEN_COST_EQUITY_REV = "71c562921697c471dd4de56d71554c1f671815ff"  # clear-coalition-ai/token-cost-equity
+TOKEN_COST_EQUITY_REV = "9e8e663b2c9b7ba9bed9cc194413a8694b3ee3e4"  # clear-coalition-ai/token-cost-equity
 
 SHA256: dict[str, str] = {   # relative path under data/raw -> sha256 of the file at the pinned revision
     "bouquet/claude-4-6-sonnet/scores.csv": "5467c3d2df861db742138b5432a0b4f56fa2cd79e5964ae481d918bf7cb35484",
@@ -24,8 +24,14 @@ SHA256: dict[str, str] = {   # relative path under data/raw -> sha256 of the fil
     "github/ratio_flores200.csv": "676770f2a1be1fff4fa4c5ba5863fc247e29e8c9d9fbe42a2aca40724010d7e2",
     "hf/cost_quality_flores.csv": "fb5911e24e3bbd36c64d6a61e131a9f3cb518501993a4b1fa64f1fdc726c16fc",
     "hf/direction_languages.csv": "255dc63e6989d6a38c83be1a7df4fe67c0e943bafdc72584808939a05ea89cd5",
+    "hf/en2x_reroute_mt_by_direction.csv": "798e7cc361d49c2a48f686524b51d90ebbf2e405e588266990b12ca2468b188a",
+    "hf/main_reference_exact_match.csv": "9f715d3641890733ffd42a597e68a869ac38cc3cb1bc1b906e8d092527a3a06e",
     "hf/mc_by_language.csv": "e0db0e1b858592e0c9898ecbf46611a575cb4b8bf44e4ee26998ef2f801de1b9",
     "hf/mt_by_direction.csv": "84fd52030ba562794ec9c53e74f0a565891e0ca97e0a9e872ae1db3d86757666",
     "hf/output_features.parquet": "bb8eff31cf09c3c5c8ad5d9419372d00fb39427387faedbf601708b6fd388145",
     "hf/resource_cliff.csv": "1ab9a52f1cfedae102baa4bc0b945f20ebbf54c3c698f135b0af3568eb3e8d7b",
+    "hf/x2en_cost_quality_flores.csv": "7bba5a0f88e32c6e3025bb1fba65fb925100cde48f10a2c3f3c7e269b67203e5",
+    "hf/x2en_mt_by_direction.csv": "86b176b9831b7d550ca340b0319a30ef704f2a0598673a11548f0bd391b9ae99",
+    "hf/x2en_output_features.parquet": "6a734fb4962ded6d721e7e58058f27d2f49f66f1b47eba3d2261001c87eb1e4c",
+    "hf/x2en_reference_exact_match.csv": "38ba13252be2551c27eebd5bbfac92faa8379333d0168aa093869212540eba81",
 }

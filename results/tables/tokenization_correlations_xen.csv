@@ -1,0 +1,5 @@
+models,n,token_metric,spearman_with_auc2,pearson_with_auc2,spearman_with_avg_pass
+all models,16,token_gini,0.73747,0.68083,-0.74484
+all models,16,token_max_min,0.87316,0.72736,-0.86874
+exact tokenizer matches,11,token_gini,0.53303,0.542,-0.55125
+exact tokenizer matches,11,token_max_min,0.84283,0.64629,-0.87016

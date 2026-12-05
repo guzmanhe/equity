@@ -1,3 +1,5 @@
-bouquet_model,fgeval_model,shared_languages,rank_corr,mean_bouquet,mean_flores
-gemini-4-argon,google/gemini-4-argon,143,0.4856,49.77709,49.04668
-muse-wonder-1.0,meta/muse-wonder,143,0.49995,49.34719,48.5057
+direction,bouquet_model,fgeval_model,shared_languages,rank_corr,mean_bouquet,mean_flores
+en-x,gemini-4-argon,google/gemini-4-argon,143,0.4856,49.77709,49.04668
+en-x,muse-wonder-1.0,meta/muse-wonder,143,0.49995,49.34719,48.5057
+x-en,gemini-4-argon,google/gemini-4-argon,143,0.33263,60.28822,64.9354
+x-en,muse-wonder-1.0,meta/muse-wonder,143,0.35971,58.15481,60.06607

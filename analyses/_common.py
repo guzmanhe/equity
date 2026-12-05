@@ -13,18 +13,42 @@ from equitylib.config import project_root
 DEFAULT_DATA = str(project_root() / "data" / "equity_dataset.csv.gz")
 
 
-def eval_languages(df: pd.DataFrame) -> list[str]:
-    """The evaluated FLORES target languages that have a resource rank, most resourced first (English is not a
-    target in the en->X run; ajp_Arab has no rank in the token-cost-equity list, so it is left out)."""
+DIRECTIONS = ("en-x", "x-en")
+DIRECTION_LABEL = {"en-x": "English to X", "x-en": "X to English"}
+MEMORISED_THRESHOLD = 0.05      # share of outputs identical to the English reference above which a model is flagged
+
+
+def suffix(direction: str) -> str:
+    """File-name suffix: none for English to X (the original outputs), ``_xen`` for X to English."""
+    return "" if direction == "en-x" else "_xen"
+
+
+def tag(direction: str) -> str:
+    return {"en-x": "enx", "x-en": "xen"}[direction]
+
+
+def eval_languages(df: pd.DataFrame, direction: str = "en-x") -> list[str]:
+    """The evaluated FLORES languages that have a resource rank, most resourced first. English is neither a target
+    (English to X) nor a source (X to English); ``ajp_Arab`` has no rank in the token-cost-equity list, so it is left out."""
     info = io.languages(df)
-    present = io.wide(df, "flores", "chrfpp", "en-x").index
+    present = io.wide(df, "flores", "chrfpp", direction).index
     return [l for l in info.index if l in present and l != "eng_Latn"]
 
 
-def flores(df: pd.DataFrame, metric: str, min_langs: int = 50) -> pd.DataFrame:
-    """FLORES en->X wide frame (rows = evaluated languages in resource order, columns = fully scored models)."""
-    w = io.wide(df, "flores", metric, "en-x").loc[eval_languages(df)]
+def flores(df: pd.DataFrame, metric: str, direction: str = "en-x", min_langs: int = 50) -> pd.DataFrame:
+    """FLORES wide frame (rows = evaluated languages in resource order, columns = fully scored models)."""
+    w = io.wide(df, "flores", metric, direction).loc[eval_languages(df, direction)]
     return io.full_models(w, min_langs)
+
+
+def flagged(df: pd.DataFrame, direction: str) -> set[str]:
+    """Models whose output equals the English FLORES reference for more than 5% of sentences in ``direction``.
+    Only X to English can show this (the reference is English); such scores reflect recall, not translation."""
+    if direction != "x-en":
+        return set()
+    r = io.select(df, "reference_match", "exact_match_rate", direction)
+    r = r[r["label"] == "all"].set_index("model")["value"]
+    return set(r[r > MEMORISED_THRESHOLD].index)
 
 
 def save_table(t: pd.DataFrame, out: Path, name: str, index: bool = True) -> Path:
@@ -46,3 +70,14 @@ def main(run) -> None:
     res = run(io.load(a.data), Path(a.out))
     for k, v in res.items():
         print(f"{k}: {v}")
+
+
+def frontier(t: pd.DataFrame, x: str, y: str, excluded: set[str] | None = None, **kw):
+    """Pareto frontier as a boolean array aligned with ``t``; models in ``excluded`` (those that reproduce the English
+    references) neither sit on the frontier nor push others off it."""
+    import numpy as np
+    from equitylib import compute as C
+    keep = ~t.index.isin(excluded or set())
+    out = np.zeros(len(t), bool)
+    out[keep] = C.pareto_frontier(t[keep], x, y, **kw).to_numpy()
+    return out
