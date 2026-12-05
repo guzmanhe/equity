@@ -1,0 +1,17 @@
+,spearman_cost_vs_chrfpp,reproduces_references
+anthropic/claude-fable-5.2,-0.58568,False
+anthropic/claude-opus-5.5,-0.63754,False
+cohere/command-a-plus,-0.82719,False
+deepseek/deepseek-v4-pro-0813,-0.47281,False
+google/gemini-4-argon,-0.5254,False
+google/gemini-4-carbon,-0.53161,False
+meta/muse-spark-open,-0.58026,False
+meta/muse-wonder,-0.62581,False
+minimax/minimax-m3,-0.46745,False
+moonshotai/kimi-k3.1-pro,-0.63031,False
+openai/gpt-6-astra,-0.63513,False
+qwen/qwen3.8-max-0902,-0.67623,False
+qwen/qwen3.8-max-prime,-0.66485,False
+x-ai/grok-4.7,-0.5776,False
+z-ai/glm-5.3,-0.58211,False
+z-ai/glm-5.3-prime,-0.5795,False

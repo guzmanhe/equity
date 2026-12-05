@@ -69,3 +69,37 @@ def test_provenance_records_the_pinned_revisions(df):
     p = io.provenance(df).set_index("source").revision
     assert p["fgeval_dataset"] == pins.FGEVAL_REV and p["bouquet_space"] == pins.BOUQUET_REV
     assert p["token_cost_equity"] == pins.TOKEN_COST_EQUITY_REV
+
+
+def test_cost_per_language_covers_every_model_and_language(df):
+    for d in ("en-x", "x-en"):
+        c = io.wide(df, "cost_lang", "usd_per_sentence", d)
+        assert c.shape[1] == 16 and c.shape[0] >= 202 and (c.stack().dropna() > 0).all()
+        assert io.wide(df, "cost_lang", "cost_known_share", d).stack().min() > 0.99      # costs are reported for (almost) every request
+
+
+def test_cost_per_language_agrees_with_the_published_cost_table(df):
+    """Mean per-language cost per 1,000 sentences must rank the models like the published total spend."""
+    from equitylib import compute as C
+    for d in ("en-x", "x-en"):
+        ours = io.wide(df, "cost_lang", "usd_per_sentence", d).mean() * 1000
+        pub = io.select(df, "cost", "usd_per_1k_translations", d).set_index("model")["value"].reindex(ours.index)
+        assert C.spearman(ours, pub) > 0.98
+        assert ((ours / pub) > 0.7).all() and ((ours / pub) < 1.1).all()                 # final attempts only: a bit below all attempts
+
+
+def test_model_sizes_come_from_the_csv(df):
+    s = io.model_sizes(df)
+    assert s["meta/muse-spark-open"] == 816 and io.model_sizes(df, "params_active_b")["meta/muse-spark-open"] == 42
+
+
+def test_interaction_tables_and_representative_model(df):
+    from analyses import _common as K
+    from analyses import a08_interactions as A8
+    tabs = {d: A8.model_table(df, d) for d in K.DIRECTIONS}
+    fl = {d: K.flagged(df, d) for d in K.DIRECTIONS}
+    for d, (t, perf, cost) in tabs.items():
+        assert len(t) == 16 and perf.shape == cost.shape and t.cost_gini.between(0, 1).all()
+    rep = A8.choose_representative(tabs, fl)
+    assert rep not in fl["x-en"]
+    assert all(tabs[d][0].loc[rep, "reasoning_to_completion_tokens"] < 0.10 for d in K.DIRECTIONS)

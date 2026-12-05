@@ -26,7 +26,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         lab = K.DIRECTION_LABEL[d]
 
         fig, ax = P.new_axes()
-        P.scatter_models(ax, dd, "usd_per_1k", "one_minus_auc", frontier=dd.on_cost_frontier, logx=True, flagged=fl,
+        P.scatter_models(ax, dd, "usd_per_1k", "one_minus_auc", frontier=dd.on_cost_frontier, logx=True, flagged=fl, cost_x=True,
                          xlabel=f"Cost per 1,000 translations (USD, log scale), {lab}", ylabel="1-AUC on chrF++ (lower = more even)")
         ax.set_title(f"Equity gap vs cost, {lab}")
         P.lab_legend(ax, dd.model, loc="upper right")

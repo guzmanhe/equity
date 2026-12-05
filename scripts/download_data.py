@@ -23,8 +23,11 @@ def main(argv=None):
     ap.add_argument("--raw", default=str(root / "data" / "raw"), help="where to store the raw files")
     ap.add_argument("--force", action="store_true", help="re-download files that already exist")
     ap.add_argument("--latest", action="store_true", help="use the newest upstream revisions instead of the pinned ones")
+    ap.add_argument("--skip-stores", action="store_true",
+                    help="do not download the run databases (about 0.7 GB) that cost per language is aggregated from; "
+                         "the dataset can then only be rebuilt if data/raw/hf/cost_by_language_*.csv already exist")
     a = ap.parse_args(argv)
-    raw = download_all(a.raw, force=a.force, latest=a.latest)
+    raw = download_all(a.raw, force=a.force, latest=a.latest, stores=not a.skip_stores)
     print("raw data in", raw)
 
 

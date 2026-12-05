@@ -1,0 +1,203 @@
+lang,chrfpp,cost,joshi_class,name
+rus_Cyrl,60.37844,0.28,4.0,Russian
+deu_Latn,68.11624,0.274,5.0,German
+jpn_Jpan,36.07399,0.257,5.0,Japanese
+fra_Latn,75.39237,0.286,5.0,French
+spa_Latn,55.33712,0.262,5.0,Spanish
+zho_Hans,32.08791,0.242,5.0,Chinese
+zho_Hant,27.68092,0.252,5.0,Chinese
+por_Latn,72.2087,0.263,4.0,Portuguese
+ita_Latn,59.49212,0.278,4.0,Italian
+pol_Latn,53.72749,0.295,4.0,Polish
+nld_Latn,57.40076,0.287,4.0,Dutch
+tur_Latn,60.91963,0.284,4.0,Turkish
+ces_Latn,62.1287,0.303,4.0,Czech
+ind_Latn,70.97776,0.254,3.0,Indonesian
+vie_Latn,63.20277,0.29,4.0,Vietnamese
+kor_Hang,39.22326,0.273,4.0,Korean
+ukr_Cyrl,58.63496,0.315,3.0,Ukrainian
+swe_Latn,71.79565,0.281,4.0,Swedish
+arb_Arab,55.7428,0.319,5.0,Standard Arabic
+arb_Latn,29.04791,0.495,5.0,Standard Arabic
+ron_Latn,68.84352,0.304,3.0,Romanian
+dan_Latn,69.83964,0.292,3.0,Danish
+hun_Latn,57.63552,0.329,4.0,Hungarian
+pes_Arab,52.32093,0.3,4.0,Iranian Persian
+ell_Grek,56.46608,0.39,3.0,Greek
+slk_Latn,59.15372,0.313,3.0,Slovak
+fin_Latn,61.03049,0.318,4.0,Finnish
+tha_Thai,51.40212,0.311,3.0,Thai
+nob_Latn,62.18395,0.287,1.0,Norwegian Bokmål
+bul_Cyrl,68.37156,0.324,3.0,Bulgarian
+heb_Hebr,63.52765,0.326,3.0,Hebrew
+srp_Cyrl,37.54621,0.317,4.0,Serbian
+hin_Deva,56.26179,0.3,4.0,Hindi
+hrv_Latn,60.36425,0.298,4.0,Croatian
+cat_Latn,66.976,0.303,4.0,Catalan
+lit_Latn,60.44659,0.333,3.0,Lithuanian
+slv_Latn,59.19266,0.306,3.0,Slovenian
+est_Latn,61.72991,0.315,3.0,Estonian
+ben_Beng,46.86499,0.308,3.0,Bengali
+lvs_Latn,64.44311,0.35,3.0,Standard Latvian
+zsm_Latn,65.75915,0.275,3.0,Standard Malay
+npi_Deva,51.39818,0.312,1.0,Nepali
+bos_Latn,63.26432,0.298,3.0,Bosnian
+azb_Arab,25.03157,0.418,1.0,South Azerbaijani
+als_Latn,62.42525,0.351,1.0,Tosk Albanian
+tam_Taml,53.95442,0.357,3.0,Tamil
+kat_Geor,54.10387,0.465,3.0,Georgian
+kaz_Cyrl,53.73954,0.4,3.0,Kazakh
+eus_Latn,56.7994,0.337,4.0,Basque
+isl_Latn,56.53728,0.344,2.0,Icelandic
+mkd_Cyrl,64.29339,0.337,1.0,Macedonian
+urd_Arab,48.26174,0.325,3.0,Urdu
+glg_Latn,64.71604,0.278,3.0,Galician
+hye_Armn,58.25511,0.469,1.0,Armenian
+mar_Deva,49.53616,0.32,2.0,Marathi
+uzn_Latn,56.24502,0.375,3.0,Northern Uzbek
+mal_Mlym,54.19019,0.39,1.0,Malayalam
+tel_Telu,54.14707,0.368,1.0,Telugu
+kan_Knda,52.82199,0.407,1.0,Kannada
+khk_Cyrl,48.80009,0.438,1.0,Halh Mongolian
+bel_Cyrl,46.37398,0.386,3.0,Belarusian
+mya_Mymr,43.73875,0.59,1.0,Myanmar (Burmese)
+nno_Latn,61.13164,0.298,1.0,Norwegian Nynorsk
+guj_Gujr,51.78447,0.392,1.0,Gujarati
+kir_Cyrl,47.94158,0.414,1.0,Kyrgyz
+tgl_Latn,63.41867,0.339,3.0,Tagalog
+khm_Khmr,40.46652,0.533,1.0,Khmer
+swh_Latn,64.99062,0.339,2.0,Swahili
+cym_Latn,73.3999,0.369,1.0,Welsh
+sin_Sinh,51.94948,0.556,0.0,Sinhala
+afr_Latn,68.32563,0.307,3.0,Afrikaans
+pan_Guru,53.16374,0.425,2.0,Punjabi
+tat_Cyrl,55.47534,0.419,1.0,Tatar
+ory_Orya,50.04831,0.446,1.0,Odia
+epo_Latn,64.37621,0.324,1.0,Esperanto
+gle_Latn,63.03298,0.382,2.0,Irish
+kmr_Latn,41.99642,0.388,0.0,Northern Kurdish
+tgk_Cyrl,52.47864,0.423,1.0,Tajik
+fao_Latn,55.45627,0.352,1.0,Faroese
+som_Latn,44.74819,0.389,1.0,Somali
+lao_Laoo,49.48555,0.592,2.0,Lao
+plt_Latn,53.59787,0.407,1.0,Plateau Malagasy
+pbt_Arab,33.44785,0.405,1.0,Southern Pashto
+amh_Ethi,40.02746,0.484,2.0,Amharic
+ltz_Latn,64.67516,0.348,1.0,Luxembourgish
+oci_Latn,65.47116,0.343,1.0,Occitan
+bak_Cyrl,56.24834,0.463,1.0,Bashkir
+tuk_Latn,57.96121,0.391,1.0,Turkmen
+jav_Latn,53.03824,0.316,1.0,Javanese
+mlt_Latn,71.2442,0.382,2.0,Maltese
+asm_Beng,39.47013,0.409,1.0,Assamese
+hau_Latn,50.30958,0.356,2.0,Hausa
+san_Deva,29.50089,0.379,2.0,Sanskrit
+kin_Latn,52.84212,0.39,1.0,Kinyarwanda
+hat_Latn,55.64115,0.313,2.0,Haitian Creole
+ceb_Latn,61.36125,0.349,3.0,Cebuano
+snd_Arab,48.14242,0.417,1.0,Sindhi
+gla_Latn,54.22582,0.419,1.0,Scots Gaelic
+war_Latn,59.08067,0.361,1.0,Waray
+mri_Latn,51.16454,0.402,1.0,Maori
+ydd_Hebr,33.87735,0.582,1.0,Eastern Yiddish
+uig_Arab,54.44224,0.591,1.0,Uyghur
+yor_Latn,32.36607,0.525,2.0,Yoruba
+zul_Latn,54.99386,0.375,2.0,Zulu
+ibo_Latn,44.70392,0.414,1.0,Igbo
+sun_Latn,48.4225,0.333,1.0,Sundanese
+bod_Tibt,35.76072,0.775,1.0,Tibetan
+sna_Latn,46.02344,0.363,1.0,Shona
+xho_Latn,51.66439,0.385,2.0,Xhosa
+quy_Latn,35.36729,0.391,1.0,Ayacucho Quechua
+smo_Latn,52.56502,0.407,1.0,Samoan
+grn_Latn,35.10833,0.405,1.0,Guarani
+nya_Latn,48.75288,0.38,1.0,Chichewa
+sot_Latn,55.75906,0.383,0.0,Sesotho
+gaz_Latn,41.599,0.413,1.0,West Central Oromo
+tir_Ethi,25.4758,0.529,2.0,Tigrinya
+sag_Latn,37.40397,0.385,1.0,Sango
+lin_Latn,50.20364,0.378,1.0,Lingala
+lug_Latn,41.41152,0.399,1.0,Luganda
+wol_Latn,32.68685,0.374,2.0,Wolof
+aka_Latn,37.62943,0.413,1.0,Twi
+tsn_Latn,49.17607,0.397,2.0,Tswana
+run_Latn,42.39947,0.383,0.0,Rundi
+fij_Latn,49.56383,0.387,1.0,Fijian
+nso_Latn,54.15929,0.397,1.0,Sepedi
+ayr_Latn,32.77711,0.402,1.0,Central Aymara
+dzo_Tibt,38.72356,0.846,1.0,Dzongkha
+tso_Latn,51.31759,0.406,1.0,Tsonga
+ssw_Latn,46.15428,0.379,1.0,Swati
+kas_Arab,24.47329,0.55,1.0,Kashmiri
+kas_Deva,20.79013,0.473,1.0,Kashmiri
+yue_Hant,19.60818,0.261,1.0,Yue Chinese
+arz_Arab,46.11729,0.298,3.0,Egyptian Arabic
+apc_Arab,46.56591,0.302,5.0,North Levantine Arabic
+bho_Deva,39.99528,0.344,1.0,Bhojpuri
+ary_Arab,39.46061,0.322,5.0,Moroccan Arabic
+awa_Deva,36.83537,0.352,0.0,Awadhi
+mai_Deva,47.22433,0.365,1.0,Maithili
+acm_Arab,42.90468,0.297,5.0,Mesopotamian Arabic
+mag_Deva,42.00916,0.34,0.0,Magahi
+hne_Deva,35.24124,0.346,,Chhattisgarhi
+fuv_Latn,20.84758,0.397,1.0,Nigerian Fulfulde
+aeb_Arab,40.0988,0.312,5.0,Tunisian Arabic
+acq_Arab,41.68224,0.302,5.0,Ta'Izzi-Adeni Arabic
+ckb_Arab,48.15396,0.476,0.0,Sorani Kurdish
+azj_Latn,48.01988,0.369,1.0,North Azerbaijani
+ilo_Latn,57.01188,0.365,1.0,Ilocano
+lua_Latn,37.9518,0.398,0.0,Luba-Lulua
+prs_Arab,46.55989,0.299,0.0,Dari
+umb_Latn,29.79863,0.372,0.0,Umbundu
+kik_Latn,40.3577,0.464,1.0,Kikuyu
+bam_Latn,33.86291,0.425,1.0,Bambara
+twi_Latn,39.51982,0.422,1.0,Twi
+mos_Latn,27.27196,0.434,0.0,Mossi
+kmb_Latn,33.31692,0.374,,Kimbundu
+min_Latn,56.15168,0.325,1.0,Minangkabau
+min_Arab,28.65525,0.446,1.0,Minangkabau
+kon_Latn,40.59895,0.367,1.0,Kongo
+sat_Olck,36.62327,0.863,1.0,Santali
+bem_Latn,43.62378,0.375,0.0,Bemba
+luo_Latn,42.33787,0.35,,Luo
+tpi_Latn,49.13896,0.371,1.0,Tok Pisin
+scn_Latn,47.88052,0.355,1.0,Sicilian
+ban_Latn,43.88122,0.337,0.0,Balinese
+bug_Latn,29.53217,0.583,1.0,Buginese
+kam_Latn,31.88999,0.459,0.0,Kamba
+bjn_Latn,50.24577,0.31,1.0,Banjar
+bjn_Arab,23.50443,0.528,1.0,Banjar
+ace_Latn,41.01523,0.379,1.0,Achinese
+ace_Arab,24.37502,0.45,1.0,Achinese
+lmo_Latn,34.52241,0.334,1.0,Lombard
+shn_Mymr,35.23075,0.887,0.0,Shan
+tzm_Tfng,34.07975,0.714,,Central Atlas Tamazight
+kab_Latn,37.4409,0.396,1.0,Kabyle
+knc_Latn,25.92674,0.383,0.0,Central Kanuri
+knc_Arab,14.07055,0.578,0.0,Central Kanuri
+ewe_Latn,37.69142,0.437,1.0,Ewe
+fon_Latn,22.06465,0.54,0.0,Fon
+dyu_Latn,21.05245,0.423,0.0,Dyula
+tum_Latn,43.74818,0.398,1.0,Tumbuka
+mni_Beng,5.39105,0.748,,Meiteilon (Manipuri)
+pag_Latn,47.13697,0.349,1.0,Pangasinan
+srd_Latn,58.80457,0.356,1.0,Sardinian
+ars_Arab,37.29258,0.292,5.0,Najdi Arabic
+kbp_Latn,29.89384,0.582,,Kabiyè
+cjk_Latn,25.82626,0.378,,Chokwe
+kac_Latn,43.6511,0.432,0.0,Kachin
+lim_Latn,45.99252,0.347,1.0,Limburgan
+nus_Latn,21.94925,0.502,0.0,Nuer
+vec_Latn,46.76707,0.338,1.0,Venetian
+lus_Latn,40.16498,0.38,0.0,Mizo
+ast_Latn,60.75595,0.297,1.0,Asturian
+crh_Latn,36.97284,0.365,1.0,Crimean Tatar
+pap_Latn,61.37863,0.312,1.0,Papiamento
+lij_Latn,52.65684,0.367,1.0,Ligurian
+kea_Latn,58.83746,0.321,,Kabuverdianu
+taq_Latn,18.31138,0.475,0.0,Tamasheq
+taq_Tfng,16.32156,0.728,0.0,Tamasheq
+szl_Latn,50.39678,0.355,1.0,Silesian
+dik_Latn,22.14977,0.455,1.0,Southwestern Dinka
+ltg_Latn,58.10224,0.365,1.0,Latgalian
+fur_Latn,60.33446,0.332,1.0,Friulian

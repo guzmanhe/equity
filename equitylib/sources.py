@@ -78,6 +78,19 @@ def hf_files(rev: str) -> list[Source]:
     ]
 
 
+def store_files(rev: str) -> list[Source]:
+    """The run databases (large): used once to aggregate cost per language (see :mod:`equitylib.storeagg`)."""
+    b = _hf_base(rev)
+    return [
+        Source(f"{b}/main-2026-11/store/store.sqlite.zst", "hf/store_main.sqlite.zst", True, "main", "store/store.sqlite.zst"),
+        Source(f"{b}/x2en-2026-12/store/store.sqlite.zst", "hf/store_x2en.sqlite.zst", True, "x2en", "store/store.sqlite.zst"),
+    ]
+
+
+# raw database -> aggregated cost table (written next to it)
+COST_TABLES = {"hf/store_main.sqlite.zst": "hf/cost_by_language_enx.csv", "hf/store_x2en.sqlite.zst": "hf/cost_by_language_xen.csv"}
+
+
 def sums_urls(rev: str) -> dict[str, str]:
     b = _hf_base(rev)
     return {"main": f"{b}/main-2026-11/SHA256SUMS", "sotm": f"{b}/sotm-2026-12/SHA256SUMS",
@@ -166,8 +179,8 @@ def _fetch_github_file(rel: str, dest: Path, rev: str) -> None:
 
 def _verify_pins(raw: Path, latest: bool) -> None:
     """Check every pinned file hash; in ``latest`` mode print the hashes to paste into pins.SHA256."""
-    files = sorted(p for p in raw.rglob("*") if p.is_file() and p.suffix in (".csv", ".parquet")
-                   and "SHA256SUMS" not in p.name)
+    files = sorted(p for p in raw.rglob("*") if p.is_file() and p.suffix in (".csv", ".parquet", ".zst")
+                   and "SHA256SUMS" not in p.name and not p.name.startswith("cost_by_language"))
     got = {str(p.relative_to(raw)): _sha256(p) for p in files}
     if latest:
         print("\nSHA256 of the downloaded files (paste into equitylib/pins.py):")
@@ -181,7 +194,8 @@ def _verify_pins(raw: Path, latest: bool) -> None:
         raise RuntimeError(f"files differ from the pinned hashes: {bad}")
 
 
-def download_all(raw_dir: str | Path = "data/raw", token: str | None = None, force: bool = False, latest: bool = False) -> Path:
+def download_all(raw_dir: str | Path = "data/raw", token: str | None = None, force: bool = False, latest: bool = False,
+                 stores: bool = True) -> Path:
     """Download every raw source into ``raw_dir`` at the pinned revisions (or the latest with ``latest=True``).
 
     Existing files that verify are kept unless ``force``. Writes ``PROVENANCE.json`` with the revisions used.
@@ -206,7 +220,7 @@ def download_all(raw_dir: str | Path = "data/raw", token: str | None = None, for
             p = raw / "hf" / f"SHA256SUMS.{key}"
             _get(url, p, True, token)
             sums[key] = _parse_sums(p.read_text())
-    for s in hf_files(revs["FGEVAL_REV"]):
+    for s in hf_files(revs["FGEVAL_REV"]) + (store_files(revs["FGEVAL_REV"]) if stores else []):
         dest = raw / s.dest
         up = sums.get(s.sums, {}).get(s.sums_key) if s.sums else None        # upstream's own list
         pin = None if latest else pins.SHA256.get(s.dest)                    # this repo's pinned hash
@@ -239,6 +253,12 @@ def download_all(raw_dir: str | Path = "data/raw", token: str | None = None, for
             print(f"  downloading token-cost-equity {name}")
             _fetch_github_file(rel, dest, revs["TOKEN_COST_EQUITY_REV"])
 
+    if stores:
+        from .storeagg import aggregate
+        for zst, csv in COST_TABLES.items():
+            if (raw / zst).exists() and (force or not (raw / csv).exists()):
+                print(f"  aggregating cost per language from {zst}")
+                aggregate(raw / zst, raw / csv)
     _verify_pins(raw, latest)
     prov = {
         "fgeval_dataset": {"repo": HF_DATASET, "revision": revs["FGEVAL_REV"], "url": f"https://huggingface.co/datasets/{HF_DATASET}"},

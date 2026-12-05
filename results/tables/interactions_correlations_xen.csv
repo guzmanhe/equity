@@ -1,0 +1,5 @@
+question,x,y,n,spearman,pearson
+Are performance-equitable models worse performing?,mean_chrfpp,perf_gap_1_minus_auc,14,-0.93407,-0.64596
+Are cost-equitable models more costly?,mean_cost_per_1k,cost_gini,14,0.41099,0.3972
+Are performant models more costly?,mean_cost_per_1k,mean_chrfpp,14,0.49011,0.23892
+Do both kinds of equity go hand in hand?,cost_gini,perf_gap_1_minus_auc,14,0.03736,0.031

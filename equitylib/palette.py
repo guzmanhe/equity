@@ -81,3 +81,8 @@ GRID_Y, GRID_X = "#dedede", "#ececec"
 AXIS = "#c2c2c2"
 # the two script-annotation colours of upstream's token-count figure, used for the into/out-of-English pair
 BLUE, BROWN = "#2436D9", "#9A6400"
+
+# Joshi resource classes (0 = least resourced ... 5 = most): an ordered, colour-blind-safe ramp (viridis, dark = least
+# resourced); unknown class in grey. Upstream colours categories, not ordered classes, so this is not from upstream.
+JOSHI_COLORS = {0: "#440154", 1: "#3b528b", 2: "#21918c", 3: "#5ec962", 4: "#b5de2b", 5: "#f1e51d"}
+JOSHI_UNKNOWN = "#999999"

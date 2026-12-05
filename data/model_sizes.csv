@@ -1,0 +1,17 @@
+model,params_total_b,params_active_b,source,note
+anthropic/claude-fable-5.2,,,,not disclosed
+anthropic/claude-opus-5.5,,,,not disclosed
+cohere/command-a-plus,,,,
+deepseek/deepseek-v4-pro-0813,,,,
+google/gemini-4-argon,,,,not disclosed
+google/gemini-4-carbon,,,,not disclosed
+meta/muse-spark-open,816,42,token-cost-equity tokenizer id (Muse-Spark-Open-816B-A42B),total and active parameters from the model name
+meta/muse-wonder,,,,
+minimax/minimax-m3,,,,
+moonshotai/kimi-k3.1-pro,,,,
+openai/gpt-6-astra,,,,not disclosed
+qwen/qwen3.8-max-0902,,,,
+qwen/qwen3.8-max-prime,,,,
+x-ai/grok-4.7,,,,not disclosed
+z-ai/glm-5.3,,,,
+z-ai/glm-5.3-prime,,,,

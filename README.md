@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python run_all.py            # regenerates everything in results/ from the cached data/equity_dataset.csv.gz
 ```
 
-`data/equity_dataset.csv.gz` (0.6 MB) is committed, so nothing needs downloading to reproduce the figures.
+`data/equity_dataset.csv.gz` (about 1 MB) is committed, so nothing needs downloading to reproduce the figures.
 
 Configuration is read from the environment or a git-ignored `.env` (copy `.env.example`): `HF_TOKEN` for the gated dataset and, optionally, `PROJECT_ROOT` (default: the repository root).
 
@@ -31,7 +31,8 @@ python run_all.py --only a03_cumulative        # run one analysis
 `run_all.py` recreates the dataset file by itself if it is missing. To run the steps separately:
 
 ```bash
-python scripts/download_data.py        # raw data -> data/raw/ at the pinned revisions, checksum-verified (add --latest to move to newer upstream data)
+python scripts/download_data.py        # raw data -> data/raw/ at the pinned revisions, checksum-verified (add --latest to move to newer upstream data;
+                                       # --skip-stores skips the two run databases, about 0.7 GB, that cost per language is aggregated from)
 python scripts/build_dataset.py        # data/raw -> data/equity_dataset.csv.gz (deterministic: same input, same bytes)
 python run_all.py                      # data/equity_dataset.csv.gz -> results/
 ```
@@ -43,12 +44,14 @@ Walk through the analysis step by step, with a report at the end: [`notebooks/eq
 ```
 data/equity_dataset.csv.gz   the single consolidated file (tidy long table), cached in the repo
 data/model_aliases.csv       model -> tokenizer (exact or proxy) and Bouquet-name table
+data/model_sizes.csv         model size in billions of parameters (mostly blank: fill in what is known)
 data/raw/                    raw downloads (git-ignored)
 equitylib/                   the library
   compute.py                 ALL equity measures (pandas only; no I/O, no plotting)
   io.py                      load the dataset and slice it into wide frames
   build.py                   munging: raw sources -> the single file
   sources.py                 source registry and downloader
+  storeagg.py                aggregates the run databases into cost per model and language
   plots.py                   shared matplotlib helpers
   export.py                  long-format exports in token-cost-equity's schema (model, N, metric)
   pins.py, config.py         pinned upstream revisions and file hashes; .env / PROJECT_ROOT handling
@@ -92,6 +95,8 @@ One measurement per row; columns `source, direction, model, lang, src_lang, tgt_
 | `flores` | per model and language, direction `en-x` (language = target), `x-en` (language = source) or `en-x-reroute` (the two re-routed models, scores only): `chrfpp`, `spbleu`, `fail_rate`, `flagged_rate`, `chrfpp_clean_subset`, `pass_rate_{30,40,50,60}` (share of first-sample sentences with sentence chrF++ above the threshold) |
 | `gmmlu` | per model and language: `accuracy`, `acc_cs`, `acc_ca`, `unparseable_rate` |
 | `cost` | per model and direction: `usd_total` (all attempts) and `usd_per_1k_translations` |
+| `cost_lang` | realised cost per sentence by model and language and direction (`usd_per_sentence`, with retries, billed prompt / completion / reasoning tokens); aggregated from the run databases |
+| `model_size` | `params_total_b`, `params_active_b` from `data/model_sizes.csv` |
 | `reference_match` | share of a model's outputs identical to the English reference (`exact_match_rate`, by Joshi class and `all`) |
 | `tokens`, `tokenizer_map` | token counts per tokenizer and language; evaluated model to tokenizer (`exact` or `proxy`) |
 | `bouquet` | per model and language pair: `chrfpp`, `metricx`, `glotlid_score`, `glotlid_x_metricx` |
@@ -120,6 +125,7 @@ The full schema is in the docstring of `equitylib/build.py`.
 | `a04_tokenization` | token Gini / max-min vs performance equity; cumulative token Gini and ratio (upstream schema) |
 | `a05_gmmlu` | Global-MMLU accuracy by model and language, curve, link to translation |
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
+| `a08_interactions` | how mean performance, performance equity, cost, cost equity and model size interact (four scatter plots per direction, size plots when at least 4 sizes are known), and cost vs performance per language for one representative model and for every model |
 | `a07_direction` | into vs out of English per model: mean chrF++ and 1-AUC2 in both directions, pooled cumulative curves, gap by Joshi class |
 
 ## Figure style
@@ -127,6 +133,9 @@ The full schema is in the docstring of `equitylib/build.py`.
 Figures follow token-cost-equity's plots: the same brand colour per lab (`equitylib/palette.py`, taken from `MODEL_COLOR_OVERRIDES` in its `plot_ratio_flores200.py`; xAI and MiniMax have no upstream colour and were added), Arial with a DejaVu Sans fallback, 12.5 pt bold left-aligned titles, light grey grids and no tick marks. Models of one lab share a colour and are told apart by dash pattern (upstream's convention) and direct labels. A test (`tests/test_palette.py`) keeps the colours equal to upstream's. Several brand colours are close (the blues of Meta, Z.ai, DeepSeek and Moonshot, and the greens of Google and OpenAI), so read lines with their labels.
 
 ## Definitions and caveats
+
+- **Cost** (in `a08_interactions`) is the billed cost of the final attempt of each sentence, so it includes reasoning tokens; for models that reason a lot (about 90% of the output for `grok-4.7` and the Qwen models) per-language cost reflects reasoning length as much as tokenization. **Cost equity** is the Gini of the per-language cost (as in token-cost-equity); performance equity is 1-AUC on chrF++. The representative model for the per-language figure is chosen to be strong, not to reproduce the references and to use almost no reasoning tokens (it is `gemini-4-carbon`); change it with `analyses.a08_interactions.run(df, out, model=...)`.
+- **Model size** is not in any of the sources; only `meta/muse-spark-open` has one (from its tokenizer id). The two size figures appear once `data/model_sizes.csv` has at least four sizes.
 
 - **pass**: sentence-level chrF++ above 50 (the data is on a 0 to 100 scale; this is 0.5 on a 0 to 1 scale), first sample only.
 - **Language set**: the 202 evaluated target languages that have a resource rank. English is not a target in the English-to-X run, and `ajp_Arab` has no rank in token-cost-equity.

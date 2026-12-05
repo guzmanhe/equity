@@ -58,6 +58,20 @@ def lab_legend(ax, models, loc=None, **kw):
     return ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.01, 0.5), **kw)
 
 
+def cost_axis(ax, axis="x", lo=None, hi=None):
+    """Log-scaled USD axis with readable dollar ticks (instead of powers of ten)."""
+    import matplotlib.ticker as mt
+    a = ax.xaxis if axis == "x" else ax.yaxis
+    lim = ax.get_xlim() if axis == "x" else ax.get_ylim()
+    lo, hi = lo or lim[0], hi or lim[1]
+    nice = [v for v in (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20) if lo <= v <= hi]
+    if len(nice) > 6:                                        # keep at most about five labels
+        nice = nice[::-(-len(nice) // 5)]
+    a.set_major_locator(mt.FixedLocator(nice))
+    a.set_major_formatter(mt.FuncFormatter(lambda v, _: f"${v:g}"))
+    a.set_minor_locator(mt.NullLocator())
+
+
 def save(fig, path: str | Path, dpi: int = 200) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -110,7 +124,7 @@ def label_points(ax, xs, ys, labels, priority=None, size=9, colors=None):
 
 # ---------------------------------------------------------------- chart types
 def scatter_models(ax, df, x, y, *, label="model", hollow=None, frontier=None, logx=False, xlabel=None, ylabel=None,
-                   fit=False, label_all=True, size=90, flagged=None):
+                   fit=False, label_all=True, size=90, flagged=None, cost_x=False):
     """Scatter with one point per model, coloured by lab; ``hollow`` marks proxies; ``frontier`` draws a dashed front."""
     d = df.reset_index(drop=True)
     hollow = np.zeros(len(d), bool) if hollow is None else np.asarray(hollow, bool)
@@ -135,6 +149,8 @@ def scatter_models(ax, df, x, y, *, label="model", hollow=None, frontier=None, l
         ax.margins(0.12)
         pr = (np.asarray(frontier, bool).astype(int) if frontier is not None else None)
         label_points(ax, d[x].to_numpy(), d[y].to_numpy(), [short(m, flagged) for m in d[label]], priority=pr)
+    if cost_x:
+        cost_axis(ax)
 
 
 def cumulative_lines(ax, curve: pd.DataFrame, *, vline=None, vline_label=None, xlabel="Number of languages in the set",
