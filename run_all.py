@@ -7,20 +7,24 @@
     python run_all.py --only a03_cumulative a06_bouquet
 
 If the dataset file does not exist it is rebuilt automatically. Rebuilding needs the gated Hugging Face dataset:
-request access, then ``export HF_TOKEN=<read token>``. Outputs go to results/figures and results/tables.
+request access, then ``export HF_TOKEN=<read token>``. Outputs go to results/figures, results/tables and results/long.
+Configuration (PROJECT_ROOT, HF_TOKEN) is read from the environment or a .env file.
 """
 import argparse
 import importlib
+import inspect
 import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from analyses import ALL  # noqa: E402
 from equitylib import build as B, io  # noqa: E402
+from equitylib.config import project_root  # noqa: E402
 from equitylib.sources import download_all  # noqa: E402
+
+ROOT = project_root()          # PROJECT_ROOT from .env / the environment, else the repository root
 
 
 def ensure_dataset(path: Path, raw: Path, refresh: bool, redownload: bool) -> Path:
@@ -45,6 +49,8 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true", help="rebuild the dataset file even if it exists")
     ap.add_argument("--redownload", action="store_true", help="with --refresh (or a missing file): re-download the raw data")
     ap.add_argument("--only", nargs="*", choices=ALL, help="run only these analyses")
+    ap.add_argument("--exclude-english-tokens", action="store_true",
+                    help="token curves over the 202 evaluated languages instead of the 203 of token-cost-equity (English included)")
     a = ap.parse_args(argv)
 
     data = ensure_dataset(Path(a.data), Path(a.raw), a.refresh, a.redownload)
@@ -54,7 +60,9 @@ def main(argv=None):
     for name in (a.only or ALL):
         t0 = time.time()
         try:
-            res = importlib.import_module(f"analyses.{name}").run(df, out)
+            mod = importlib.import_module(f"analyses.{name}")
+            kw = {"include_english": not a.exclude_english_tokens} if "include_english" in inspect.signature(mod.run).parameters else {}
+            res = mod.run(df, out, **kw)
             print(f"[ok] {name} ({time.time() - t0:.1f}s): {res}")
         except Exception as e:  # noqa: BLE001  keep going so one broken analysis does not hide the rest
             failures.append(name)

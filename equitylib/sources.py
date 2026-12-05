@@ -1,9 +1,9 @@
 """Registry of the raw data sources and the downloader (no analysis code here).
 
-Sources
--------
+Sources (each pinned to a fixed revision in :mod:`equitylib.pins`)
+------------------------------------------------------------------
 1. Hugging Face dataset ``African-Languages-Lab/fgeval-main-2026-11`` (GATED: request access on the dataset
-   page, then export ``HF_TOKEN=<your read token>``). Used files:
+   page, then set ``HF_TOKEN``). Used files:
      main-2026-11/derived/scores/mt_by_direction.csv   per model x language FLORES en->X scores
      main-2026-11/derived/scores/mc_by_language.csv    per model x language Global-MMLU Lite scores
      main-2026-11/derived/output_features.parquet      per sentence chrF++ (for pass@1) and Joshi classes
@@ -11,31 +11,35 @@ Sources
      sotm-2026-12/results/figures/direction_languages.csv pooled X->en and en->X per language
      sotm-2026-12/results/figures/resource_cliff.csv      per model x Joshi class scores (both directions)
 2. Hugging Face Space ``facebook/bouquet``: ``data/mt_benchmark_micro/<model>/scores.csv`` (public).
-3. GitHub ``clear-coalition-ai/token-cost-equity``: FLORES token counts per tokenizer and language, and the
-   language ranking ``cc_spk_rank`` (public).
+3. GitHub ``clear-coalition-ai/token-cost-equity``: FLORES token counts per tokenizer and language (with the
+   language ranking ``cc_spk_rank``), plus its published ``gini_flores200.csv`` and ``ratio_flores200.csv``, which
+   the tests use to check that this library reproduces them (public).
 
-Files are stored under ``data/raw/`` (git-ignored). Hugging Face files are checked against the dataset's
-``SHA256SUMS`` when listed there.
+Files go under ``data/raw/`` (git-ignored). Hugging Face files are checked against the dataset's ``SHA256SUMS``
+when listed there, and ``data/raw/PROVENANCE.json`` records the revisions that were downloaded.
 """
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
-import subprocess
 import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import requests
 
+from . import pins
+from .config import load_env
+
 HF_DATASET = "African-Languages-Lab/fgeval-main-2026-11"
-HF_BASE = f"https://huggingface.co/datasets/{HF_DATASET}/resolve/main"
-BOUQUET_API = "https://huggingface.co/api/spaces/facebook/bouquet/tree/main/data/mt_benchmark_micro"
-BOUQUET_BASE = "https://huggingface.co/spaces/facebook/bouquet/resolve/main/data/mt_benchmark_micro"
+BOUQUET_SPACE = "facebook/bouquet"
 GITHUB_REPO = "clear-coalition-ai/token-cost-equity"
-GITHUB_RAW = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
 TOKEN_FILE = "02_output_model_experiments/flores200_token_counts_langinfo.csv"
+GINI_FILE = "03_output_analysis/gini_flores200.csv"
+RATIO_FILE = "03_output_analysis/ratio_flores200.csv"
 
 
 @dataclass(frozen=True)
@@ -47,15 +51,25 @@ class Source:
     sums_key: str | None = None
 
 
-HF_FILES = [
-    Source(f"{HF_BASE}/main-2026-11/derived/scores/mt_by_direction.csv", "hf/mt_by_direction.csv", True, "main", "derived/scores/mt_by_direction.csv"),
-    Source(f"{HF_BASE}/main-2026-11/derived/scores/mc_by_language.csv", "hf/mc_by_language.csv", True, "main", "derived/scores/mc_by_language.csv"),
-    Source(f"{HF_BASE}/main-2026-11/derived/output_features.parquet", "hf/output_features.parquet", True, "main", "derived/output_features.parquet"),
-    Source(f"{HF_BASE}/main-2026-11/results/tables/cost_quality_flores.csv", "hf/cost_quality_flores.csv", True, "main", "results/tables/cost_quality_flores.csv"),
-    Source(f"{HF_BASE}/sotm-2026-12/results/figures/direction_languages.csv", "hf/direction_languages.csv", True, "sotm", "results/figures/direction_languages.csv"),
-    Source(f"{HF_BASE}/sotm-2026-12/results/figures/resource_cliff.csv", "hf/resource_cliff.csv", True, "sotm", "results/figures/resource_cliff.csv"),
-]
-SUMS = {"main": f"{HF_BASE}/main-2026-11/SHA256SUMS", "sotm": f"{HF_BASE}/sotm-2026-12/SHA256SUMS"}
+def _hf_base(rev: str) -> str:
+    return f"https://huggingface.co/datasets/{HF_DATASET}/resolve/{rev}"
+
+
+def hf_files(rev: str) -> list[Source]:
+    b = _hf_base(rev)
+    return [
+        Source(f"{b}/main-2026-11/derived/scores/mt_by_direction.csv", "hf/mt_by_direction.csv", True, "main", "derived/scores/mt_by_direction.csv"),
+        Source(f"{b}/main-2026-11/derived/scores/mc_by_language.csv", "hf/mc_by_language.csv", True, "main", "derived/scores/mc_by_language.csv"),
+        Source(f"{b}/main-2026-11/derived/output_features.parquet", "hf/output_features.parquet", True, "main", "derived/output_features.parquet"),
+        Source(f"{b}/main-2026-11/results/tables/cost_quality_flores.csv", "hf/cost_quality_flores.csv", True, "main", "results/tables/cost_quality_flores.csv"),
+        Source(f"{b}/sotm-2026-12/results/figures/direction_languages.csv", "hf/direction_languages.csv", True, "sotm", "results/figures/direction_languages.csv"),
+        Source(f"{b}/sotm-2026-12/results/figures/resource_cliff.csv", "hf/resource_cliff.csv", True, "sotm", "results/figures/resource_cliff.csv"),
+    ]
+
+
+def sums_urls(rev: str) -> dict[str, str]:
+    b = _hf_base(rev)
+    return {"main": f"{b}/main-2026-11/SHA256SUMS", "sotm": f"{b}/sotm-2026-12/SHA256SUMS"}
 
 
 def _headers(gated: bool, token: str | None) -> dict:
@@ -69,8 +83,8 @@ def _get(url: str, dest: Path, gated: bool = False, token: str | None = None) ->
         if r.status_code in (401, 403):
             raise PermissionError(
                 f"{r.status_code} from {url}\n"
-                "The Hugging Face dataset is gated. Request access on the dataset page, wait for approval, then run\n"
-                "  export HF_TOKEN=<a read token from https://huggingface.co/settings/tokens>")
+                "The Hugging Face dataset is gated. Request access on the dataset page, wait for approval, then set\n"
+                "  HF_TOKEN=<a read token from https://huggingface.co/settings/tokens>   (environment variable or .env)")
         r.raise_for_status()
         with open(tmp, "wb") as f:
             for chunk in r.iter_content(1 << 20):
@@ -95,66 +109,125 @@ def _parse_sums(text: str) -> dict:
     return out
 
 
-def fetch_hf_sums(raw: Path, token: str | None) -> dict:
-    sums = {}
-    for key, url in SUMS.items():
-        p = raw / "hf" / f"SHA256SUMS.{key}"
-        _get(url, p, True, token)
-        sums[key] = _parse_sums(p.read_text())
-    return sums
+def resolve_latest(token: str | None = None) -> dict:
+    """Current revisions of the three upstream sources (network calls; GitHub falls back to ``main``)."""
+    out = {}
+    r = requests.get(f"https://huggingface.co/api/datasets/{HF_DATASET}", headers=_headers(True, token), timeout=60)
+    r.raise_for_status()
+    out["FGEVAL_REV"] = r.json()["sha"]
+    r = requests.get(f"https://huggingface.co/api/spaces/{BOUQUET_SPACE}", timeout=60)
+    r.raise_for_status()
+    out["BOUQUET_REV"] = r.json()["sha"]
+    try:
+        r = requests.get(f"https://api.github.com/repos/{GITHUB_REPO}/commits/main", timeout=60)
+        r.raise_for_status()
+        out["TOKEN_COST_EQUITY_REV"] = r.json()["sha"]
+    except Exception:  # noqa: BLE001
+        out["TOKEN_COST_EQUITY_REV"] = "main"
+    return out
 
 
-def bouquet_models() -> list[str]:
-    r = requests.get(BOUQUET_API, timeout=60)
+def bouquet_models(rev: str) -> list[str]:
+    r = requests.get(f"https://huggingface.co/api/spaces/{BOUQUET_SPACE}/tree/{rev}/data/mt_benchmark_micro", timeout=60)
     r.raise_for_status()
     return sorted(Path(x["path"]).name for x in r.json() if x["type"] == "directory")
 
 
-def _fetch_github_file(rel: str, dest: Path) -> None:
-    """Raw download; fall back to a shallow git clone if raw.githubusercontent.com is unreachable."""
+def _fetch_github_file(rel: str, dest: Path, rev: str) -> None:
+    """Raw download at the pinned commit; fall back to a git clone if raw.githubusercontent.com is unreachable."""
     try:
-        _get(f"{GITHUB_RAW}/{rel}", dest)
+        _get(f"https://raw.githubusercontent.com/{GITHUB_REPO}/{rev}/{rel}", dest)
         return
     except Exception as e:  # noqa: BLE001
         print(f"  raw download failed ({e}); trying git clone")
     tmp = dest.parent / "_clone"
     shutil.rmtree(tmp, ignore_errors=True)
-    subprocess.run(["git", "clone", "--depth", "1", f"https://github.com/{GITHUB_REPO}", str(tmp)], check=True)
+    subprocess.run(["git", "clone", f"https://github.com/{GITHUB_REPO}", str(tmp)], check=True)
+    subprocess.run(["git", "-C", str(tmp), "checkout", "-q", rev], check=True)
     shutil.copy(tmp / rel, dest)
     shutil.rmtree(tmp, ignore_errors=True)
 
 
-def download_all(raw_dir: str | Path = "data/raw", token: str | None = None, force: bool = False) -> Path:
-    """Download every raw source into ``raw_dir``. Existing files that verify are kept unless ``force``."""
+def _verify_pins(raw: Path, latest: bool) -> None:
+    """Check every pinned file hash; in ``latest`` mode print the hashes to paste into pins.SHA256."""
+    files = sorted(p for p in raw.rglob("*") if p.is_file() and p.suffix in (".csv", ".parquet")
+                   and "SHA256SUMS" not in p.name)
+    got = {str(p.relative_to(raw)): _sha256(p) for p in files}
+    if latest:
+        print("\nSHA256 of the downloaded files (paste into equitylib/pins.py):")
+        print("SHA256 = {")
+        for k, v in got.items():
+            print(f'    "{k}": "{v}",')
+        print("}")
+        return
+    bad = [k for k, v in pins.SHA256.items() if k in got and got[k] != v]
+    if bad:
+        raise RuntimeError(f"files differ from the pinned hashes: {bad}")
+
+
+def download_all(raw_dir: str | Path = "data/raw", token: str | None = None, force: bool = False, latest: bool = False) -> Path:
+    """Download every raw source into ``raw_dir`` at the pinned revisions (or the latest with ``latest=True``).
+
+    Existing files that verify are kept unless ``force``. Writes ``PROVENANCE.json`` with the revisions used.
+    """
     raw = Path(raw_dir)
+    load_env()
     token = token or os.environ.get("HF_TOKEN")
+    revs = {"FGEVAL_REV": pins.FGEVAL_REV, "BOUQUET_REV": pins.BOUQUET_REV, "TOKEN_COST_EQUITY_REV": pins.TOKEN_COST_EQUITY_REV}
+    if latest:
+        revs = resolve_latest(token)
+        force = True
+        print("latest revisions (paste into equitylib/pins.py once you are happy with the data):")
+        for k, v in revs.items():
+            print(f'  {k} = "{v}"')
     if not token:
         print("HF_TOKEN is not set: the gated fgeval files will fail unless they are already in", raw)
 
     # 1. fgeval dataset (gated)
-    sums = fetch_hf_sums(raw, token) if token else {}
-    for s in HF_FILES:
+    sums = {}
+    if token:
+        for key, url in sums_urls(revs["FGEVAL_REV"]).items():
+            p = raw / "hf" / f"SHA256SUMS.{key}"
+            _get(url, p, True, token)
+            sums[key] = _parse_sums(p.read_text())
+    for s in hf_files(revs["FGEVAL_REV"]):
         dest = raw / s.dest
-        want = sums.get(s.sums, {}).get(s.sums_key) if s.sums else None
+        up = sums.get(s.sums, {}).get(s.sums_key) if s.sums else None        # upstream's own list
+        pin = None if latest else pins.SHA256.get(s.dest)                    # this repo's pinned hash
+        want = pin                                                           # only our own pins are fatal
         if dest.exists() and not force and (want is None or _sha256(dest) == want):
             print(f"  have {s.dest}")
             continue
         print(f"  downloading {s.dest}")
         _get(s.url, dest, s.gated, token)
-        if want and _sha256(dest) != want:
-            raise RuntimeError(f"checksum mismatch for {s.dest}")
+        got = _sha256(dest)
+        if want and got != want and not latest:
+            raise RuntimeError(f"checksum mismatch for {s.dest}: got {got[:12]}, expected {want[:12]}")
+        if up and got != up:
+            print(f"  note: upstream SHA256SUMS lists a different hash for {s.dest} (its list may be stale); "
+                  f"keeping the file as served at the pinned revision")
 
     # 2. Bouquet space (public)
-    for m in bouquet_models():
+    base = f"https://huggingface.co/spaces/{BOUQUET_SPACE}/resolve/{revs['BOUQUET_REV']}/data/mt_benchmark_micro"
+    for m in bouquet_models(revs["BOUQUET_REV"]):
         dest = raw / "bouquet" / m / "scores.csv"
         if dest.exists() and not force:
             continue
         print(f"  downloading bouquet/{m}")
-        _get(f"{BOUQUET_BASE}/{m}/scores.csv", dest)
+        _get(f"{base}/{m}/scores.csv", dest)
 
-    # 3. token-cost-equity (public)
-    dest = raw / "github" / "flores200_token_counts_langinfo.csv"
-    if not dest.exists() or force:
-        print("  downloading token-cost-equity token counts")
-        _fetch_github_file(TOKEN_FILE, dest)
+    # 3. token-cost-equity (public): token counts and the published tables used as a reference in the tests
+    for rel, name in ((TOKEN_FILE, "flores200_token_counts_langinfo.csv"), (GINI_FILE, "gini_flores200.csv"), (RATIO_FILE, "ratio_flores200.csv")):
+        dest = raw / "github" / name
+        if not dest.exists() or force:
+            print(f"  downloading token-cost-equity {name}")
+            _fetch_github_file(rel, dest, revs["TOKEN_COST_EQUITY_REV"])
+
+    _verify_pins(raw, latest)
+    prov = {
+        "fgeval_dataset": {"repo": HF_DATASET, "revision": revs["FGEVAL_REV"], "url": f"https://huggingface.co/datasets/{HF_DATASET}"},
+        "bouquet_space": {"repo": BOUQUET_SPACE, "revision": revs["BOUQUET_REV"], "url": f"https://huggingface.co/spaces/{BOUQUET_SPACE}"},
+        "token_cost_equity": {"repo": GITHUB_REPO, "revision": revs["TOKEN_COST_EQUITY_REV"], "url": f"https://github.com/{GITHUB_REPO}"},
+    }
+    (raw / "PROVENANCE.json").write_text(json.dumps(prov, indent=2) + "\n")
     return raw

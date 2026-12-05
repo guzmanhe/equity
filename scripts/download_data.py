@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
-"""Download every raw data source into data/raw (git-ignored).
+"""Download every raw data source into data/raw (git-ignored) at the revisions pinned in equitylib/pins.py.
 
-    export HF_TOKEN=<Hugging Face read token>      # the fgeval dataset is gated: request access first
-    python scripts/download_data.py [--force] [--raw data/raw]
+    HF_TOKEN=<Hugging Face read token>    # in the environment or in .env; the fgeval dataset is gated
+    python scripts/download_data.py [--force] [--latest] [--raw data/raw]
 
-Public sources (Bouquet, token-cost-equity) need no token. Files that are already present and verify against the
-dataset's SHA256SUMS are skipped unless --force is given.
+Public sources (Bouquet, token-cost-equity) need no token. Files already present and verifying against the dataset's
+SHA256SUMS are skipped unless --force. --latest resolves and downloads the newest upstream revisions instead of the
+pinned ones and prints the lines to paste into equitylib/pins.py.
 """
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from equitylib.config import project_root  # noqa: E402
 from equitylib.sources import download_all  # noqa: E402
 
 
 def main(argv=None):
+    root = project_root()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--raw", default="data/raw", help="where to store the raw files (default data/raw)")
+    ap.add_argument("--raw", default=str(root / "data" / "raw"), help="where to store the raw files")
     ap.add_argument("--force", action="store_true", help="re-download files that already exist")
+    ap.add_argument("--latest", action="store_true", help="use the newest upstream revisions instead of the pinned ones")
     a = ap.parse_args(argv)
-    raw = download_all(a.raw, force=a.force)
+    raw = download_all(a.raw, force=a.force, latest=a.latest)
     print("raw data in", raw)
 
 

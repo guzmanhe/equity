@@ -19,8 +19,10 @@ python run_all.py            # regenerates everything in results/ from the cache
 
 `data/equity_dataset.csv.gz` (0.6 MB) is committed, so nothing needs downloading to reproduce the figures.
 
+Configuration is read from the environment or a git-ignored `.env` (copy `.env.example`): `HF_TOKEN` for the gated dataset and, optionally, `PROJECT_ROOT` (default: the repository root).
+
 ```bash
-export HF_TOKEN=<Hugging Face read token>      # only needed to rebuild the dataset file
+export HF_TOKEN=<Hugging Face read token>      # or put it in .env; only needed to rebuild the dataset file
 python run_all.py --refresh                    # rebuild data/equity_dataset.csv.gz from the raw data, then regenerate
 python run_all.py --refresh --redownload       # also re-download the raw data first
 python run_all.py --only a03_cumulative        # run one analysis
@@ -29,7 +31,7 @@ python run_all.py --only a03_cumulative        # run one analysis
 `run_all.py` recreates the dataset file by itself if it is missing. To run the steps separately:
 
 ```bash
-python scripts/download_data.py        # raw data -> data/raw/ (checksum-verified against the dataset's SHA256SUMS)
+python scripts/download_data.py        # raw data -> data/raw/ at the pinned revisions, checksum-verified (add --latest to move to newer upstream data)
 python scripts/build_dataset.py        # data/raw -> data/equity_dataset.csv.gz (deterministic: same input, same bytes)
 python run_all.py                      # data/equity_dataset.csv.gz -> results/
 ```
@@ -40,6 +42,7 @@ Walk through the analysis step by step, with a report at the end: [`notebooks/eq
 
 ```
 data/equity_dataset.csv.gz   the single consolidated file (tidy long table), cached in the repo
+data/model_aliases.csv       model -> tokenizer (exact or proxy) and Bouquet-name table
 data/raw/                    raw downloads (git-ignored)
 equitylib/                   the library
   compute.py                 ALL equity measures (pandas only; no I/O, no plotting)
@@ -47,11 +50,13 @@ equitylib/                   the library
   build.py                   munging: raw sources -> the single file
   sources.py                 source registry and downloader
   plots.py                   shared matplotlib helpers
+  export.py                  long-format exports in token-cost-equity's schema (model, N, metric)
+  pins.py, config.py         pinned upstream revisions and file hashes; .env / PROJECT_ROOT handling
 analyses/                    one module per analysis, all built on equitylib (each can be run on its own)
 scripts/                     download_data.py, build_dataset.py
 run_all.py                   regenerate all figures and tables
 notebooks/                   step-by-step walkthrough and report
-results/figures, results/tables   outputs (PNG and CSV)
+results/figures, results/tables, results/long   outputs (PNG, CSV, and long CSVs in the upstream schema)
 tests/                       pytest for the equity functions and the dataset
 ```
 
@@ -91,8 +96,18 @@ One measurement per row; columns `source, direction, model, lang, src_lang, tgt_
 | `bouquet` | per model and language pair: `chrfpp`, `metricx`, `glotlid_score`, `glotlid_x_metricx` |
 | `sotm_pooled`, `sotm_class` | pooled X to en and en to X per language; per-model scores by Joshi class |
 | `language`, `language_map` | rank, name, ISO code, Joshi class; Global-MMLU to FLORES codes |
+| `model_alias`, `provenance` | evaluated model to Bouquet name; upstream revisions the data came from |
 
 The full schema is in the docstring of `equitylib/build.py`.
+
+## Compatibility with token-cost-equity
+
+- **Same maths, tested.** `tests/test_upstream_compat.py` checks that `cumulative_stat(..., gini)` and `(..., max_min_ratio)` reproduce the repository's published `gini_flores200.csv` and `ratio_flores200.csv` (N = 2 to 203, English included, `cc_spk_rank` order). A committed sample runs always; with the raw data downloaded it runs on all 60 tokenizers (maximum difference 1e-15).
+- **Same schema.** `results/long/gini_flores200.csv` and `ratio_flores200.csv` have the upstream columns (`model, N, gini` / `max_min_ratio`) and match its values; our other curves use the same shape (`model, N, avg_pass_pct`, `auc2`, ...), and per-language tables use `iso_script`.
+- **English.** The token curves use all 203 languages with English first (as upstream; disable with `python run_all.py --exclude-english-tokens`). Comparisons with model performance use the 202 evaluated languages, since English is not a target in the English-to-X run; the token Gini over both sets is in `results/tables/tokenization_vs_performance.csv` (`token_gini` for 202, `token_gini_203`).
+- **Model names.** `data/model_aliases.csv` maps each evaluated model to the tokenizer entry in token-cost-equity (`exact` = same model id, `proxy` = a related model) and to its Bouquet name. When token-cost-equity adds a tokenizer for a model, change its row to `exact` and rebuild.
+- **Pinned upstream.** `equitylib/pins.py` pins the commit or revision of all three sources and the SHA-256 of every downloaded file, and the dataset records them (`provenance` rows). The fgeval dataset's own `SHA256SUMS` for `sotm-2026-12` is currently stale (it lists the old `resource_cliff.csv`), so verification uses the repo's pins and only warns about upstream's list.
+- **Configuration** follows the same `.env` + `PROJECT_ROOT` convention.
 
 ## Analyses
 
@@ -101,7 +116,7 @@ The full schema is in the docstring of `equitylib/build.py`.
 | `a01_chrf_gap` | 1-AUC on chrF++, gap vs cost, gap vs quality |
 | `a02_pass_at_1` | pass@1 distributions across languages, threshold sensitivity |
 | `a03_cumulative` | average pass% and 1-AUC2 as languages are added; pass% vs 1-AUC2 |
-| `a04_tokenization` | token Gini / max-min vs performance equity; cumulative token Gini |
+| `a04_tokenization` | token Gini / max-min vs performance equity; cumulative token Gini and ratio (upstream schema) |
 | `a05_gmmlu` | Global-MMLU accuracy by model and language, curve, link to translation |
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
 | `a07_direction` | pooled into vs out of English, class-level 1-AUC |

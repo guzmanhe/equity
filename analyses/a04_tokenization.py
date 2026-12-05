@@ -1,20 +1,29 @@
-"""Tokenization equity (Gini and max/min of per-language token counts) against performance equity (1-AUC2)."""
+"""Tokenization equity (Gini and max/min of per-language token counts) against performance equity (1-AUC2).
+
+Two language sets are used. The comparison with performance uses the 202 evaluated languages (English is not a
+target). The cumulative token curves use ``include_english=True`` by default: all 203 languages of token-cost-equity,
+English first, N from 2, so they line up with and reproduce its ``gini_flores200.csv`` and ``ratio_flores200.csv``."""
 from pathlib import Path
 
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
 
 
-def run(df: pd.DataFrame, out: Path) -> dict:
+def run(df: pd.DataFrame, out: Path, include_english: bool = True) -> dict:
     pass_w = K.flores(df, "pass_rate_50")
     langs = list(pass_w.index)
     tokens = io.wide(df, "tokens", "token_count").reindex(langs)                  # rows languages, columns tokenizers
     tmap = io.tokenizer_map(df).reindex(pass_w.columns)
 
     tok = pd.DataFrame({"token_gini": tokens.apply(C.gini), "token_max_min": tokens.apply(C.max_min_ratio)})
+    all_tokens = io.wide(df, "tokens", "token_count")                                # every language the token file has
+    langs_tok = [l for l in io.languages(df).index if l in all_tokens.index and (include_english or l != "eng_Latn")]
+    tok["token_gini_" + str(len(langs_tok))] = all_tokens.reindex(langs_tok).apply(C.gini)
+    tok["token_max_min_" + str(len(langs_tok))] = all_tokens.reindex(langs_tok).apply(C.max_min_ratio)
     t = tmap.join(tok, on="tokenizer")
     t["one_minus_auc2"] = C.gap_auc(pass_w)
     t["avg_pass_pct"] = pass_w.mean() * 100
@@ -46,9 +55,11 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         figs.append(P.save(fig, K.fig_path(out, name)).name)
 
     # token-cost-equity style curve: Gini of token counts as languages are added
-    cg = C.cumulative_stat(tokens, langs, C.gini)
+    cg = C.cumulative_stat(all_tokens, langs_tok, C.gini)
+    X.write_long(X.curve_long(cg, "gini"), out, "gini_flores200", digits=15)                 # same schema as token-cost-equity
+    X.write_long(X.curve_long(C.cumulative_stat(all_tokens, langs_tok, C.max_min_ratio), "max_min_ratio"), out, "ratio_flores200", digits=15)
     fig, ax = P.new_axes((11, 6.2))
-    P.cumulative_lines(ax, cg, ylabel="Gini of token counts over the first N languages",
+    P.cumulative_lines(ax, cg, ylabel=f"Gini of token counts over the first N languages ({len(langs_tok)} languages{', English first' if include_english else ''})",
                        xlabel="Number of languages in the set (most resourced first)")
     ax.set_title("Tokenization Gini as languages are added")
     figs.append(P.save(fig, K.fig_path(out, "tokenization_gini_cumulative")).name)

@@ -54,6 +54,18 @@ def tokenizer_map(df: pd.DataFrame) -> pd.DataFrame:
     return t[["label", "note"]].rename(columns={"label": "tokenizer", "note": "match"})
 
 
+def bouquet_aliases(df: pd.DataFrame) -> pd.Series:
+    """Bouquet model name -> fgeval model id, for models present in both benchmarks."""
+    a = select(df, "model_alias", "bouquet_model")
+    return pd.Series(a["model"].to_numpy(), index=a["label"].to_numpy())
+
+
+def provenance(df: pd.DataFrame) -> pd.DataFrame:
+    """Upstream revisions the dataset was built from."""
+    p = select(df, "provenance")
+    return p[["model", "label", "note"]].rename(columns={"model": "source", "label": "revision", "note": "repo"}).reset_index(drop=True)
+
+
 def full_models(w: pd.DataFrame, min_langs: int = 50) -> pd.DataFrame:
     """Drop models scored on fewer than ``min_langs`` languages (mistral-large-4-0 failed its pilot)."""
     return w.loc[:, w.notna().sum() >= min_langs]

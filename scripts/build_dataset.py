@@ -12,14 +12,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from equitylib import build as B  # noqa: E402
+from equitylib.config import project_root  # noqa: E402
 
 
 def main(argv=None):
+    root = project_root()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--raw", default="data/raw")
-    ap.add_argument("--out", default=str(B.DATASET_PATH))
+    ap.add_argument("--raw", default=str(root / "data" / "raw"))
+    ap.add_argument("--out", default=str(root / B.DATASET_PATH))
+    ap.add_argument("--aliases", default=str(B.ALIASES_PATH), help="model -> tokenizer / Bouquet name table")
     a = ap.parse_args(argv)
-    df = B.build(a.raw)
+    df = B.build(a.raw, a.aliases)
     path = B.write(df, a.out)
     print(f"wrote {path} ({path.stat().st_size / 1e6:.2f} MB, {len(df):,} rows)")
     print(df.groupby("source").size().to_string())

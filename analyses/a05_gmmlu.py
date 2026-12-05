@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
 
@@ -40,6 +41,10 @@ def run(df: pd.DataFrame, out: Path) -> dict:
 
     cum = C.cumulative_mean(acc, order) * 100
     K.save_table(cum.assign(language_added=order), out, "gmmlu_cumulative_accuracy")
+    X.write_long(X.curve_long(cum, "avg_accuracy_pct"), out, "accuracy_gmmlu_cumulative")
+    acc_f = acc.copy()
+    acc_f.index = [fmap[l] for l in acc.index]                     # FLORES code as iso_script
+    X.write_long(X.per_language_long(acc_f, "accuracy"), out, "accuracy_by_language_gmmlu")
     figs = []
     fig, ax = P.new_axes((10.5, 6.0))
     P.cumulative_lines(ax, cum, ylabel="Average accuracy over the first N languages (%)", xlabel="Number of languages (English first, then by resource rank)")

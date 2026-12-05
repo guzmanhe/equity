@@ -1,0 +1,17 @@
+model,tokenizer,match,bouquet_model,note
+anthropic/claude-fable-5.2,claude-fable-5-2,exact,,
+anthropic/claude-opus-5.5,claude-opus-5-5,exact,,
+cohere/command-a-plus,CohereLabs/command-a-plus-05-2026-bf16,exact,,
+deepseek/deepseek-v4-pro-0813,deepseek-ai/DeepSeek-V4-Pro-0813,exact,,
+google/gemini-4-argon,gemini-4-carbon,proxy,gemini-4-argon,no tokenizer entry of its own; uses gemini-4-carbon
+google/gemini-4-carbon,gemini-4-carbon,exact,,
+meta/muse-spark-open,meta-models/Muse-Spark-Open-816B-A42B,exact,,
+meta/muse-wonder,muse-wonder-1.0,exact,muse-wonder-1.0,
+minimax/minimax-m3,MiniMaxAI/MiniMax-M3.1-Flash,proxy,,no tokenizer entry of its own; uses MiniMax-M3.1-Flash
+moonshotai/kimi-k3.1-pro,moonshotai/Kimi-K3.1-Pro,exact,,
+openai/gpt-6-astra,gpt-6-astra,exact,,
+qwen/qwen3.8-max-0902,Qwen/Qwen3.8-27B,proxy,,closed model; uses the open Qwen3.8-27B tokenizer
+qwen/qwen3.8-max-prime,Qwen/Qwen3.8-27B,proxy,,closed model; uses the open Qwen3.8-27B tokenizer
+x-ai/grok-4.7,grok-4.7,exact,,
+z-ai/glm-5.3,zai-org/GLM-5.3,exact,,
+z-ai/glm-5.3-prime,zai-org/GLM-5.3,proxy,,no tokenizer entry of its own; uses GLM-5.3

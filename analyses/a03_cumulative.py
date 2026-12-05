@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
 
@@ -17,6 +18,9 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     cum_gap = C.cumulative_gap(w, langs)             # 1-AUC2 on pass rates (0-1)
     K.save_table(cum_pass.assign(language_added=langs), out, "cumulative_pass_pct")
     K.save_table(cum_gap.assign(language_added=langs), out, "cumulative_auc2")
+    X.write_long(X.curve_long(cum_pass, "avg_pass_pct"), out, "avg_pass_flores200_enx")
+    X.write_long(X.curve_long(cum_gap, "auc2"), out, "auc2_flores200_enx")
+    X.write_long(X.order_long(order), out, "language_order_flores200_enx")
 
     fig, ax = P.new_axes((11, 6.2))
     P.cumulative_lines(ax, cum_pass, ylabel="Average pass@1 over the first N languages (%)",

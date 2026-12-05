@@ -5,10 +5,10 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
 
-BOUQUET_TO_FGEVAL = {"gemini-4-argon": "google/gemini-4-argon", "muse-wonder-1.0": "meta/muse-wonder"}
 THRESH = 50
 
 
@@ -45,6 +45,8 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         n_ranked = int((order.match_type != "none").sum())
         curve = C.cumulative_mean(passes, order.lang.tolist())
         K.save_table(order, out, f"bouquet_language_order_{direction}", index=False)
+        X.write_long(X.order_long(order), out, f"language_order_bouquet_{direction.replace('-', '')}")
+        X.write_long(X.curve_long(curve, "avg_pass_pct"), out, f"avg_pass_bouquet_{direction.replace('-', '')}")
         K.save_table(curve.assign(language_added=order.lang.tolist()), out, f"bouquet_cumulative_{direction}")
         fig, ax = P.new_axes((11, 6.2))
         P.cumulative_lines(ax, curve, vline=n_ranked, vline_label=" unranked languages, A to Z",
@@ -57,7 +59,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     # cross-check with our FLORES scores on the two shared models (eng->x)
     fl = io.wide(df, "flores", "chrfpp", "en-x")
     rows = []
-    for bm, fm in BOUQUET_TO_FGEVAL.items():
+    for bm, fm in io.bouquet_aliases(df).items():       # models present in both benchmarks (data/model_aliases.csv)
         j = pd.concat([ex[bm].rename("bouquet"), fl[fm].rename("flores")], axis=1, join="inner").dropna()
         rows.append(dict(bouquet_model=bm, fgeval_model=fm, shared_languages=len(j), rank_corr=C.spearman(j.bouquet, j.flores),
                          mean_bouquet=j.bouquet.mean(), mean_flores=j.flores.mean()))

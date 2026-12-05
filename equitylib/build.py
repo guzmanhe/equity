@@ -23,7 +23,9 @@ flores          chrfpp, spbleu, fail_rate, flagged_rate, chrfpp_clean_subset, pa
 gmmlu           accuracy, acc_cs, acc_ca, unparseable_rate per (model, language)
 cost            usd_total (all attempts, retries included) and usd_per_1k_translations per model
 tokens          token_count per (tokenizer, language) for the tokenizers used by the evaluated models
-tokenizer_map   evaluated model -> tokenizer (label), value 1 = same model id, 0 = related-model proxy
+tokenizer_map   evaluated model -> tokenizer (label), value 1 = same model id, 0 = related-model proxy; from data/model_aliases.csv
+model_alias     evaluated model -> Bouquet model name (label), where the model is in both benchmarks
+provenance      upstream revision each source was downloaded at (metric ``revision``, label = commit, note = repo)
 sotm_pooled     en_x, x_en per language, mean over the 12 models without memorised references
 sotm_class      class_score per (model, Joshi class); label = ``joshi_<k>``; direction en-x or x-en or gmmlu
 bouquet         chrfpp, metricx, glotlid_score, glotlid_x_metricx per (model, language pair), n = 1
@@ -31,6 +33,7 @@ bouquet         chrfpp, metricx, glotlid_score, glotlid_x_metricx per (model, la
 from __future__ import annotations
 
 import glob
+import json
 import os
 from pathlib import Path
 
@@ -48,26 +51,20 @@ GMMLU_TO_FLORES = {"ar": "arb_Arab", "bn": "ben_Beng", "cs": "ces_Latn", "cy": "
                    "or": "ory_Orya", "pt": "por_Latn", "sk": "slk_Latn", "sq": "als_Latn", "sw": "swh_Latn",
                    "tg": "tgk_Cyrl", "yo": "yor_Latn", "zh": "zho_Hans"}
 
-# Evaluated model -> tokenizer entry in token-cost-equity. exact = same model id; proxy = a related model's
-# tokenizer used as a stand-in (not verified to be identical).
-TOKENIZER_MAP = {
-    "anthropic/claude-fable-5.2": ("claude-fable-5-2", "exact"),
-    "anthropic/claude-opus-5.5": ("claude-opus-5-5", "exact"),
-    "cohere/command-a-plus": ("CohereLabs/command-a-plus-05-2026-bf16", "exact"),
-    "deepseek/deepseek-v4-pro-0813": ("deepseek-ai/DeepSeek-V4-Pro-0813", "exact"),
-    "google/gemini-4-carbon": ("gemini-4-carbon", "exact"),
-    "meta/muse-spark-open": ("meta-models/Muse-Spark-Open-816B-A42B", "exact"),
-    "meta/muse-wonder": ("muse-wonder-1.0", "exact"),
-    "openai/gpt-6-astra": ("gpt-6-astra", "exact"),
-    "x-ai/grok-4.7": ("grok-4.7", "exact"),
-    "moonshotai/kimi-k3.1-pro": ("moonshotai/Kimi-K3.1-Pro", "exact"),
-    "z-ai/glm-5.3": ("zai-org/GLM-5.3", "exact"),
-    "z-ai/glm-5.3-prime": ("zai-org/GLM-5.3", "proxy"),
-    "google/gemini-4-argon": ("gemini-4-carbon", "proxy"),
-    "qwen/qwen3.8-max-0902": ("Qwen/Qwen3.8-27B", "proxy"),
-    "qwen/qwen3.8-max-prime": ("Qwen/Qwen3.8-27B", "proxy"),
-    "minimax/minimax-m3": ("MiniMaxAI/MiniMax-M3.1-Flash", "proxy"),
-}
+# Evaluated model -> tokenizer entry in token-cost-equity (and the Bouquet name where there is one) lives in
+# data/model_aliases.csv: exact = same model id; proxy = a related model's tokenizer used as a stand-in (not verified
+# to be identical). Add a row there when token-cost-equity gains a tokenizer for a model.
+ALIASES_PATH = Path(__file__).resolve().parents[1] / "data" / "model_aliases.csv"
+
+
+def load_aliases(path: str | Path = ALIASES_PATH) -> pd.DataFrame:
+    a = pd.read_csv(path, keep_default_na=False)
+    bad = set(a["match"]) - {"exact", "proxy"}
+    if bad:
+        raise ValueError(f"model_aliases.csv: match must be exact or proxy, got {bad}")
+    return a
+
+
 FLORES_SENTENCES_PER_LANGUAGE = 100
 
 
@@ -126,13 +123,26 @@ def cost_rows(cost: pd.DataFrame) -> pd.DataFrame:
                      ignore_index=True)
 
 
-def token_rows(tok: pd.DataFrame) -> pd.DataFrame:
-    used = {t for t, _ in TOKENIZER_MAP.values()}
-    t = tok[tok["model"].isin(used)].rename(columns={"iso_script": "lang"})   # `model` = tokenizer name here
+def token_rows(tok: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
+    """Token counts for the tokenizers the evaluated models use, plus the model -> tokenizer / Bouquet-name maps."""
+    t = tok[tok["model"].isin(set(aliases["tokenizer"]))].rename(columns={"iso_script": "lang"})   # `model` = tokenizer name
     rows = _block("tokens", t.assign(metric="token_count", value=t["token_count"]))
-    maps = pd.DataFrame([dict(model_id=m, label=name, note=kind, value=1.0 if kind == "exact" else 0.0, metric="uses_tokenizer")
-                         for m, (name, kind) in TOKENIZER_MAP.items()])
-    return pd.concat([rows, _block("tokenizer_map", maps)], ignore_index=True)
+    maps = aliases.assign(model_id=aliases["model"], label=aliases["tokenizer"], note=aliases["match"],
+                          value=(aliases["match"] == "exact").astype(float), metric="uses_tokenizer")
+    bq = aliases[aliases["bouquet_model"] != ""].assign(model_id=lambda x: x["model"], label=lambda x: x["bouquet_model"],
+                                                        metric="bouquet_model", value=np.nan)
+    return pd.concat([rows, _block("tokenizer_map", maps), _block("model_alias", bq)], ignore_index=True)
+
+
+def provenance_rows(raw: Path) -> pd.DataFrame:
+    """Which upstream revisions the data came from (recorded by the downloader, else the pinned revisions)."""
+    from . import pins
+    p = raw / "PROVENANCE.json"
+    prov = json.loads(p.read_text()) if p.exists() else {
+        "fgeval_dataset": {"repo": "African-Languages-Lab/fgeval-main-2026-11", "revision": pins.FGEVAL_REV, "url": ""},
+        "bouquet_space": {"repo": "facebook/bouquet", "revision": pins.BOUQUET_REV, "url": ""},
+        "token_cost_equity": {"repo": "clear-coalition-ai/token-cost-equity", "revision": pins.TOKEN_COST_EQUITY_REV, "url": ""}}
+    return _block("provenance", pd.DataFrame([dict(model=k, metric="revision", label=v["revision"], note=v["repo"]) for k, v in prov.items()]))
 
 
 def sotm_rows(direction_languages: pd.DataFrame, resource_cliff: pd.DataFrame) -> pd.DataFrame:
@@ -157,7 +167,7 @@ def bouquet_rows(raw: Path) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ entry point
-def build(raw_dir: str | Path = "data/raw") -> pd.DataFrame:
+def build(raw_dir: str | Path = "data/raw", aliases: str | Path = ALIASES_PATH) -> pd.DataFrame:
     """Read the raw files under ``raw_dir`` and return the consolidated long table."""
     raw = Path(raw_dir)
     hf = raw / "hf"
@@ -171,7 +181,7 @@ def build(raw_dir: str | Path = "data/raw") -> pd.DataFrame:
     rc = pd.read_csv(hf / "resource_cliff.csv")
 
     parts = [language_rows(tok, feats[feats.task == "flores"]), flores_rows(mt, feats), gmmlu_rows(mc),
-             cost_rows(cost), token_rows(tok), sotm_rows(dl, rc), bouquet_rows(raw)]
+             cost_rows(cost), token_rows(tok, load_aliases(aliases)), sotm_rows(dl, rc), bouquet_rows(raw), provenance_rows(raw)]
     df = pd.concat(parts, ignore_index=True)
     df["value"] = df["value"].round(6)
     return df.sort_values(["source", "direction", "model", "lang", "src_lang", "tgt_lang", "metric"],

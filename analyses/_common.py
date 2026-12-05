@@ -8,8 +8,9 @@ import pandas as pd
 
 from equitylib import compute as C
 from equitylib import io
+from equitylib.config import project_root
 
-DEFAULT_DATA = "data/equity_dataset.csv.gz"
+DEFAULT_DATA = str(project_root() / "data" / "equity_dataset.csv.gz")
 
 
 def eval_languages(df: pd.DataFrame) -> list[str]:
@@ -40,7 +41,7 @@ def fig_path(out: Path, name: str) -> Path:
 def main(run) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=DEFAULT_DATA)
-    ap.add_argument("--out", default="results")
+    ap.add_argument("--out", default=str(project_root() / "results"))
     a = ap.parse_args()
     res = run(io.load(a.data), Path(a.out))
     for k, v in res.items():

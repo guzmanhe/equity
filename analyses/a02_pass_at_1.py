@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import export as X
 from equitylib import plots as P
 from analyses import _common as K
 
@@ -17,6 +18,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     s = s.sort_values("median", ascending=False)
     s.index.name = "model"
     K.save_table(s, out, "pass_at_1_summary")
+    X.write_long(X.per_language_long(w, "pass_rate_50"), out, "pass_rate_by_language_flores200_enx")
 
     fig, ax = P.new_axes((9.5, 7.0))
     P.strip_box(ax, w, order=s.index, xlabel="Per-language pass@1 (share of sentences with chrF++ > 50)")
