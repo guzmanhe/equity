@@ -1,0 +1,549 @@
+direction,N,lang,matched,name,cc_spk_rank
+xeng,1,rus_Cyrl,True,Russian,2
+xeng,2,deu_Latn,True,German,3
+xeng,3,jpn_Jpan,True,Japanese,4
+xeng,4,fra_Latn,True,French,5
+xeng,5,spa_Latn,True,Spanish,6
+xeng,6,ita_Latn,True,Italian,10
+xeng,7,pol_Latn,True,Polish,11
+xeng,8,nld_Latn,True,Dutch,12
+xeng,9,tur_Latn,True,Turkish,13
+xeng,10,ces_Latn,True,Czech,14
+xeng,11,ind_Latn,True,Indonesian,15
+xeng,12,vie_Latn,True,Vietnamese,16
+xeng,13,ukr_Cyrl,True,Ukrainian,18
+xeng,14,swe_Latn,True,Swedish,19
+xeng,15,ron_Latn,True,Romanian,22
+xeng,16,dan_Latn,True,Danish,23
+xeng,17,hun_Latn,True,Hungarian,24
+xeng,18,pes_Arab,True,Iranian Persian,25
+xeng,19,ell_Grek,True,Greek,26
+xeng,20,slk_Latn,True,Slovak,27
+xeng,21,fin_Latn,True,Finnish,28
+xeng,22,tha_Thai,True,Thai,29
+xeng,23,bul_Cyrl,True,Bulgarian,31
+xeng,24,heb_Hebr,True,Hebrew,32
+xeng,25,srp_Cyrl,True,Serbian,33
+xeng,26,hin_Deva,True,Hindi,34
+xeng,27,hrv_Latn,True,Croatian,35
+xeng,28,cat_Latn,True,Catalan,36
+xeng,29,lit_Latn,True,Lithuanian,37
+xeng,30,slv_Latn,True,Slovenian,38
+xeng,31,ben_Beng,True,Bengali,40
+xeng,32,lvs_Latn,True,Standard Latvian,41
+xeng,33,zsm_Latn,True,Standard Malay,42
+xeng,34,npi_Deva,True,Nepali,43
+xeng,35,bos_Latn,True,Bosnian,44
+xeng,36,azb_Arab,True,South Azerbaijani,45
+xeng,37,als_Latn,True,Tosk Albanian,46
+xeng,38,tam_Taml,True,Tamil,47
+xeng,39,kat_Geor,True,Georgian,48
+xeng,40,kaz_Cyrl,True,Kazakh,49
+xeng,41,eus_Latn,True,Basque,50
+xeng,42,isl_Latn,True,Icelandic,51
+xeng,43,mkd_Cyrl,True,Macedonian,52
+xeng,44,urd_Arab,True,Urdu,53
+xeng,45,glg_Latn,True,Galician,54
+xeng,46,hye_Armn,True,Armenian,55
+xeng,47,mar_Deva,True,Marathi,56
+xeng,48,uzn_Latn,True,Northern Uzbek,57
+xeng,49,mal_Mlym,True,Malayalam,58
+xeng,50,tel_Telu,True,Telugu,59
+xeng,51,kan_Knda,True,Kannada,60
+xeng,52,khk_Cyrl,True,Halh Mongolian,61
+xeng,53,bel_Cyrl,True,Belarusian,62
+xeng,54,mya_Mymr,True,Myanmar (Burmese),63
+xeng,55,nno_Latn,True,Norwegian Nynorsk,64
+xeng,56,guj_Gujr,True,Gujarati,65
+xeng,57,kir_Cyrl,True,Kyrgyz,66
+xeng,58,tgl_Latn,True,Tagalog,67
+xeng,59,khm_Khmr,True,Khmer,68
+xeng,60,swh_Latn,True,Swahili,69
+xeng,61,cym_Latn,True,Welsh,70
+xeng,62,sin_Sinh,True,Sinhala,71
+xeng,63,afr_Latn,True,Afrikaans,72
+xeng,64,pan_Guru,True,Punjabi,73
+xeng,65,tat_Cyrl,True,Tatar,74
+xeng,66,ory_Orya,True,Odia,75
+xeng,67,gle_Latn,True,Irish,77
+xeng,68,kmr_Latn,True,Northern Kurdish,78
+xeng,69,tgk_Cyrl,True,Tajik,79
+xeng,70,fao_Latn,True,Faroese,80
+xeng,71,som_Latn,True,Somali,81
+xeng,72,lao_Laoo,True,Lao,82
+xeng,73,plt_Latn,True,Plateau Malagasy,83
+xeng,74,pbt_Arab,True,Southern Pashto,84
+xeng,75,amh_Ethi,True,Amharic,85
+xeng,76,bak_Cyrl,True,Bashkir,88
+xeng,77,jav_Latn,True,Javanese,90
+xeng,78,mlt_Latn,True,Maltese,91
+xeng,79,asm_Beng,True,Assamese,92
+xeng,80,hau_Latn,True,Hausa,93
+xeng,81,kin_Latn,True,Kinyarwanda,95
+xeng,82,hat_Latn,True,Haitian Creole,96
+xeng,83,ceb_Latn,True,Cebuano,97
+xeng,84,snd_Arab,True,Sindhi,98
+xeng,85,gla_Latn,True,Scots Gaelic,99
+xeng,86,war_Latn,True,Waray,100
+xeng,87,mri_Latn,True,Maori,101
+xeng,88,ydd_Hebr,True,Eastern Yiddish,102
+xeng,89,uig_Arab,True,Uyghur,103
+xeng,90,yor_Latn,True,Yoruba,104
+xeng,91,zul_Latn,True,Zulu,105
+xeng,92,ibo_Latn,True,Igbo,106
+xeng,93,sun_Latn,True,Sundanese,107
+xeng,94,bod_Tibt,True,Tibetan,108
+xeng,95,sna_Latn,True,Shona,109
+xeng,96,xho_Latn,True,Xhosa,110
+xeng,97,nya_Latn,True,Chichewa,114
+xeng,98,sot_Latn,True,Sesotho,115
+xeng,99,gaz_Latn,True,West Central Oromo,116
+xeng,100,tir_Ethi,True,Tigrinya,117
+xeng,101,lin_Latn,True,Lingala,119
+xeng,102,lug_Latn,True,Luganda,120
+xeng,103,wol_Latn,True,Wolof,121
+xeng,104,tsn_Latn,True,Tswana,123
+xeng,105,nso_Latn,True,Sepedi,126
+xeng,106,ayr_Latn,True,Central Aymara,127
+xeng,107,dzo_Tibt,True,Dzongkha,128
+xeng,108,tso_Latn,True,Tsonga,129
+xeng,109,ssw_Latn,True,Swati,130
+xeng,110,yue_Hant,True,Yue Chinese,133
+xeng,111,arz_Arab,True,Egyptian Arabic,134
+xeng,112,apc_Arab,True,North Levantine Arabic,135
+xeng,113,bho_Deva,True,Bhojpuri,136
+xeng,114,mai_Deva,True,Maithili,139
+xeng,115,hne_Deva,True,Chhattisgarhi,142
+xeng,116,fuv_Latn,True,Nigerian Fulfulde,143
+xeng,117,ckb_Arab,True,Sorani Kurdish,146
+xeng,118,azj_Latn,True,North Azerbaijani,147
+xeng,119,ilo_Latn,True,Ilocano,148
+xeng,120,umb_Latn,True,Umbundu,151
+xeng,121,bam_Latn,True,Bambara,153
+xeng,122,twi_Latn,True,Twi,154
+xeng,123,mos_Latn,True,Mossi,155
+xeng,124,kmb_Latn,True,Kimbundu,156
+xeng,125,min_Arab,True,Minangkabau,158
+xeng,126,sat_Olck,True,Santali,160
+xeng,127,luo_Latn,True,Luo,162
+xeng,128,tpi_Latn,True,Tok Pisin,163
+xeng,129,scn_Latn,True,Sicilian,164
+xeng,130,kam_Latn,True,Kamba,167
+xeng,131,shn_Mymr,True,Shan,173
+xeng,132,tzm_Tfng,True,Central Atlas Tamazight,174
+xeng,133,knc_Arab,True,Central Kanuri,177
+xeng,134,cjk_Latn,True,Chokwe,187
+xeng,135,kac_Latn,True,Kachin,188
+xeng,136,lim_Latn,True,Limburgan,189
+xeng,137,nus_Latn,True,Nuer,190
+xeng,138,lij_Latn,True,Ligurian,196
+xeng,139,kea_Latn,True,Kabuverdianu,197
+xeng,140,taq_Latn,True,Tamasheq,198
+xeng,141,taq_Tfng,True,Tamasheq,199
+xeng,142,szl_Latn,True,Silesian,200
+xeng,143,dik_Latn,True,Southwestern Dinka,201
+xeng,144,aar_Latn,False,,
+xeng,145,abl_Latn,False,,
+xeng,146,agr_Latn,False,,
+xeng,147,aiq_Arab,False,,
+xeng,148,ami_Latn,False,,
+xeng,149,ane_Latn,False,,
+xeng,150,arh_Latn,False,,
+xeng,151,arn_Latn,False,,
+xeng,152,arz_Latn,False,,
+xeng,153,ayz_Latn,False,,
+xeng,154,azm_Latn,False,,
+xeng,155,azz_Latn,False,,
+xeng,156,bas_Latn,False,,
+xeng,157,bba_Latn,False,,
+xeng,158,ben_Latn,False,,
+xeng,159,bft_Arab,False,,
+xeng,160,bhb_Deva,False,,
+xeng,161,bre_Latn,False,,
+xeng,162,brh_Arab,False,,
+xeng,163,brx_Deva,False,,
+xeng,164,bsh_Arab,False,,
+xeng,165,bsk_Arab,False,,
+xeng,166,cak_Latn,False,,
+xeng,167,che_Cyrl,False,,
+xeng,168,chr_Cher,False,,
+xeng,169,chv_Cyrl,False,,
+xeng,170,cja_Arab,False,,
+xeng,171,ckl_Latn,False,,
+xeng,172,cmn_Hans,False,,
+xeng,173,cmn_Hant,False,,
+xeng,174,crk_Cans,False,,
+xeng,175,crk_Latn,False,,
+xeng,176,cux_Latn,False,,
+xeng,177,daq_Deva,False,,
+xeng,178,dgo_Deva,False,,
+xeng,179,diq_Latn,False,,
+xeng,180,div_Thaa,False,,
+xeng,181,djc_Latn,False,,
+xeng,182,dje_Latn,False,,
+xeng,183,dtm_Latn,False,,
+xeng,184,dts_Latn,False,,
+xeng,185,dua_Latn,False,,
+xeng,186,ekk_Latn,False,,
+xeng,187,enb_Latn,False,,
+xeng,188,enl_Latn,False,,
+xeng,189,eto_Latn,False,,
+xeng,190,ewo_Latn,False,,
+xeng,191,fia_Copt,False,,
+xeng,192,fry_Latn,False,,
+xeng,193,fuc_Latn,False,,
+xeng,194,fvr_Latn,False,,
+xeng,195,gax_Latn,False,,
+xeng,196,gil_Latn,False,,
+xeng,197,gkp_Latn,False,,
+xeng,198,gom_Deva,False,,
+xeng,199,guc_Latn,False,,
+xeng,200,gug_Latn,False,,
+xeng,201,guz_Latn,False,,
+xeng,202,gxx_Latn,False,,
+xeng,203,heh_Latn,False,,
+xeng,204,hin_Latn,False,,
+xeng,205,hve_Latn,False,,
+xeng,206,ijc_Latn,False,,
+xeng,207,irk_Latn,False,,
+xeng,208,jmc_Latn,False,,
+xeng,209,jnj_Latn,False,,
+xeng,210,kaa_Cyrl,False,,
+xeng,211,kai_Latn,False,,
+xeng,212,kal_Latn,False,,
+xeng,213,kek_Latn,False,,
+xeng,214,khq_Latn,False,,
+xeng,215,khw_Arab,False,,
+xeng,216,kls_Arab,False,,
+xeng,217,knw_Latn,False,,
+xeng,218,kor_Kore,False,,
+xeng,219,krt_Latn,False,,
+xeng,220,kru_Deva,False,,
+xeng,221,ksf_Latn,False,,
+xeng,222,ktu_Latn,False,,
+xeng,223,kuj_Latn,False,,
+xeng,224,kwy_Latn,False,,
+xeng,225,kxp_Arab,False,,
+xeng,226,led_Latn,False,,
+xeng,227,lgg_Latn,False,,
+xeng,228,lir_Latn,False,,
+xeng,229,loa_Latn,False,,
+xeng,230,loh_Latn,False,,
+xeng,231,maf_Latn,False,,
+xeng,232,mam_Latn,False,,
+xeng,233,mas_Latn,False,,
+xeng,234,mey_Latn,False,,
+xeng,235,mie_Latn,False,,
+xeng,236,miq_Latn,False,,
+xeng,237,mtq_Latn,False,,
+xeng,238,mzl_Latn,False,,
+xeng,239,naq_Latn,False,,
+xeng,240,nhe_Latn,False,,
+xeng,241,nlv_Latn,False,,
+xeng,242,pbs_Latn,False,,
+xeng,243,pcm_Latn,False,,
+xeng,244,por_Latn_braz1246,False,,
+xeng,245,quc_Latn,False,,
+xeng,246,quh_Latn,False,,
+xeng,247,quz_Latn,False,,
+xeng,248,rob_Latn,False,,
+xeng,249,roh_Latn,False,,
+xeng,250,sba_Latn,False,,
+xeng,251,sgc_Latn,False,,
+xeng,252,sif_Latn,False,,
+xeng,253,skr_Arab,False,,
+xeng,254,sme_Latn,False,,
+xeng,255,sro_Latn,False,,
+xeng,256,tam_Latn,False,,
+xeng,257,tda_Latn,False,,
+xeng,258,tel_Latn,False,,
+xeng,259,toc_Latn,False,,
+xeng,260,tpl_Latn,False,,
+xeng,261,tsg_Latn,False,,
+xeng,262,tsz_Latn,False,,
+xeng,263,tui_Latn,False,,
+xeng,264,tzh_Latn,False,,
+xeng,265,urd_Latn,False,,
+xeng,266,ven_Latn,False,,
+xeng,267,vmw_Latn,False,,
+xeng,268,wlv_Latn,False,,
+xeng,269,wuu_Hans,False,,
+xeng,270,xuu_Latn,False,,
+xeng,271,ydg_Arab,False,,
+xeng,272,yua_Latn,False,,
+xeng,273,zai_Latn,False,,
+xeng,274,zne_Latn,False,,
+engx,1,rus_Cyrl,True,Russian,2
+engx,2,deu_Latn,True,German,3
+engx,3,jpn_Jpan,True,Japanese,4
+engx,4,fra_Latn,True,French,5
+engx,5,spa_Latn,True,Spanish,6
+engx,6,ita_Latn,True,Italian,10
+engx,7,pol_Latn,True,Polish,11
+engx,8,nld_Latn,True,Dutch,12
+engx,9,tur_Latn,True,Turkish,13
+engx,10,ces_Latn,True,Czech,14
+engx,11,ind_Latn,True,Indonesian,15
+engx,12,vie_Latn,True,Vietnamese,16
+engx,13,ukr_Cyrl,True,Ukrainian,18
+engx,14,swe_Latn,True,Swedish,19
+engx,15,ron_Latn,True,Romanian,22
+engx,16,dan_Latn,True,Danish,23
+engx,17,hun_Latn,True,Hungarian,24
+engx,18,pes_Arab,True,Iranian Persian,25
+engx,19,ell_Grek,True,Greek,26
+engx,20,slk_Latn,True,Slovak,27
+engx,21,fin_Latn,True,Finnish,28
+engx,22,tha_Thai,True,Thai,29
+engx,23,bul_Cyrl,True,Bulgarian,31
+engx,24,heb_Hebr,True,Hebrew,32
+engx,25,srp_Cyrl,True,Serbian,33
+engx,26,hin_Deva,True,Hindi,34
+engx,27,hrv_Latn,True,Croatian,35
+engx,28,cat_Latn,True,Catalan,36
+engx,29,lit_Latn,True,Lithuanian,37
+engx,30,slv_Latn,True,Slovenian,38
+engx,31,ben_Beng,True,Bengali,40
+engx,32,lvs_Latn,True,Standard Latvian,41
+engx,33,zsm_Latn,True,Standard Malay,42
+engx,34,npi_Deva,True,Nepali,43
+engx,35,bos_Latn,True,Bosnian,44
+engx,36,azb_Arab,True,South Azerbaijani,45
+engx,37,als_Latn,True,Tosk Albanian,46
+engx,38,tam_Taml,True,Tamil,47
+engx,39,kat_Geor,True,Georgian,48
+engx,40,kaz_Cyrl,True,Kazakh,49
+engx,41,eus_Latn,True,Basque,50
+engx,42,isl_Latn,True,Icelandic,51
+engx,43,mkd_Cyrl,True,Macedonian,52
+engx,44,urd_Arab,True,Urdu,53
+engx,45,glg_Latn,True,Galician,54
+engx,46,hye_Armn,True,Armenian,55
+engx,47,mar_Deva,True,Marathi,56
+engx,48,uzn_Latn,True,Northern Uzbek,57
+engx,49,mal_Mlym,True,Malayalam,58
+engx,50,tel_Telu,True,Telugu,59
+engx,51,kan_Knda,True,Kannada,60
+engx,52,khk_Cyrl,True,Halh Mongolian,61
+engx,53,bel_Cyrl,True,Belarusian,62
+engx,54,mya_Mymr,True,Myanmar (Burmese),63
+engx,55,nno_Latn,True,Norwegian Nynorsk,64
+engx,56,guj_Gujr,True,Gujarati,65
+engx,57,kir_Cyrl,True,Kyrgyz,66
+engx,58,tgl_Latn,True,Tagalog,67
+engx,59,khm_Khmr,True,Khmer,68
+engx,60,swh_Latn,True,Swahili,69
+engx,61,cym_Latn,True,Welsh,70
+engx,62,sin_Sinh,True,Sinhala,71
+engx,63,afr_Latn,True,Afrikaans,72
+engx,64,pan_Guru,True,Punjabi,73
+engx,65,tat_Cyrl,True,Tatar,74
+engx,66,ory_Orya,True,Odia,75
+engx,67,gle_Latn,True,Irish,77
+engx,68,kmr_Latn,True,Northern Kurdish,78
+engx,69,tgk_Cyrl,True,Tajik,79
+engx,70,fao_Latn,True,Faroese,80
+engx,71,som_Latn,True,Somali,81
+engx,72,lao_Laoo,True,Lao,82
+engx,73,plt_Latn,True,Plateau Malagasy,83
+engx,74,pbt_Arab,True,Southern Pashto,84
+engx,75,amh_Ethi,True,Amharic,85
+engx,76,bak_Cyrl,True,Bashkir,88
+engx,77,jav_Latn,True,Javanese,90
+engx,78,mlt_Latn,True,Maltese,91
+engx,79,asm_Beng,True,Assamese,92
+engx,80,hau_Latn,True,Hausa,93
+engx,81,kin_Latn,True,Kinyarwanda,95
+engx,82,hat_Latn,True,Haitian Creole,96
+engx,83,ceb_Latn,True,Cebuano,97
+engx,84,snd_Arab,True,Sindhi,98
+engx,85,gla_Latn,True,Scots Gaelic,99
+engx,86,war_Latn,True,Waray,100
+engx,87,mri_Latn,True,Maori,101
+engx,88,ydd_Hebr,True,Eastern Yiddish,102
+engx,89,uig_Arab,True,Uyghur,103
+engx,90,yor_Latn,True,Yoruba,104
+engx,91,zul_Latn,True,Zulu,105
+engx,92,ibo_Latn,True,Igbo,106
+engx,93,sun_Latn,True,Sundanese,107
+engx,94,bod_Tibt,True,Tibetan,108
+engx,95,sna_Latn,True,Shona,109
+engx,96,xho_Latn,True,Xhosa,110
+engx,97,nya_Latn,True,Chichewa,114
+engx,98,sot_Latn,True,Sesotho,115
+engx,99,gaz_Latn,True,West Central Oromo,116
+engx,100,tir_Ethi,True,Tigrinya,117
+engx,101,lin_Latn,True,Lingala,119
+engx,102,lug_Latn,True,Luganda,120
+engx,103,wol_Latn,True,Wolof,121
+engx,104,tsn_Latn,True,Tswana,123
+engx,105,nso_Latn,True,Sepedi,126
+engx,106,ayr_Latn,True,Central Aymara,127
+engx,107,dzo_Tibt,True,Dzongkha,128
+engx,108,tso_Latn,True,Tsonga,129
+engx,109,ssw_Latn,True,Swati,130
+engx,110,yue_Hant,True,Yue Chinese,133
+engx,111,arz_Arab,True,Egyptian Arabic,134
+engx,112,apc_Arab,True,North Levantine Arabic,135
+engx,113,bho_Deva,True,Bhojpuri,136
+engx,114,mai_Deva,True,Maithili,139
+engx,115,hne_Deva,True,Chhattisgarhi,142
+engx,116,fuv_Latn,True,Nigerian Fulfulde,143
+engx,117,ckb_Arab,True,Sorani Kurdish,146
+engx,118,azj_Latn,True,North Azerbaijani,147
+engx,119,ilo_Latn,True,Ilocano,148
+engx,120,umb_Latn,True,Umbundu,151
+engx,121,bam_Latn,True,Bambara,153
+engx,122,twi_Latn,True,Twi,154
+engx,123,mos_Latn,True,Mossi,155
+engx,124,kmb_Latn,True,Kimbundu,156
+engx,125,min_Arab,True,Minangkabau,158
+engx,126,sat_Olck,True,Santali,160
+engx,127,luo_Latn,True,Luo,162
+engx,128,tpi_Latn,True,Tok Pisin,163
+engx,129,scn_Latn,True,Sicilian,164
+engx,130,kam_Latn,True,Kamba,167
+engx,131,shn_Mymr,True,Shan,173
+engx,132,tzm_Tfng,True,Central Atlas Tamazight,174
+engx,133,knc_Arab,True,Central Kanuri,177
+engx,134,cjk_Latn,True,Chokwe,187
+engx,135,kac_Latn,True,Kachin,188
+engx,136,lim_Latn,True,Limburgan,189
+engx,137,nus_Latn,True,Nuer,190
+engx,138,lij_Latn,True,Ligurian,196
+engx,139,kea_Latn,True,Kabuverdianu,197
+engx,140,taq_Latn,True,Tamasheq,198
+engx,141,taq_Tfng,True,Tamasheq,199
+engx,142,szl_Latn,True,Silesian,200
+engx,143,dik_Latn,True,Southwestern Dinka,201
+engx,144,aar_Latn,False,,
+engx,145,abl_Latn,False,,
+engx,146,agr_Latn,False,,
+engx,147,aiq_Arab,False,,
+engx,148,ami_Latn,False,,
+engx,149,ane_Latn,False,,
+engx,150,arh_Latn,False,,
+engx,151,arn_Latn,False,,
+engx,152,arz_Latn,False,,
+engx,153,ayz_Latn,False,,
+engx,154,azm_Latn,False,,
+engx,155,azz_Latn,False,,
+engx,156,bas_Latn,False,,
+engx,157,bba_Latn,False,,
+engx,158,ben_Latn,False,,
+engx,159,bft_Arab,False,,
+engx,160,bhb_Deva,False,,
+engx,161,bre_Latn,False,,
+engx,162,brh_Arab,False,,
+engx,163,brx_Deva,False,,
+engx,164,bsh_Arab,False,,
+engx,165,bsk_Arab,False,,
+engx,166,cak_Latn,False,,
+engx,167,che_Cyrl,False,,
+engx,168,chr_Cher,False,,
+engx,169,chv_Cyrl,False,,
+engx,170,cja_Arab,False,,
+engx,171,ckl_Latn,False,,
+engx,172,cmn_Hans,False,,
+engx,173,cmn_Hant,False,,
+engx,174,crk_Cans,False,,
+engx,175,crk_Latn,False,,
+engx,176,cux_Latn,False,,
+engx,177,daq_Deva,False,,
+engx,178,dgo_Deva,False,,
+engx,179,diq_Latn,False,,
+engx,180,div_Thaa,False,,
+engx,181,djc_Latn,False,,
+engx,182,dje_Latn,False,,
+engx,183,dtm_Latn,False,,
+engx,184,dts_Latn,False,,
+engx,185,dua_Latn,False,,
+engx,186,ekk_Latn,False,,
+engx,187,enb_Latn,False,,
+engx,188,enl_Latn,False,,
+engx,189,eto_Latn,False,,
+engx,190,ewo_Latn,False,,
+engx,191,fia_Copt,False,,
+engx,192,fry_Latn,False,,
+engx,193,fuc_Latn,False,,
+engx,194,fvr_Latn,False,,
+engx,195,gax_Latn,False,,
+engx,196,gil_Latn,False,,
+engx,197,gkp_Latn,False,,
+engx,198,gom_Deva,False,,
+engx,199,guc_Latn,False,,
+engx,200,gug_Latn,False,,
+engx,201,guz_Latn,False,,
+engx,202,gxx_Latn,False,,
+engx,203,heh_Latn,False,,
+engx,204,hin_Latn,False,,
+engx,205,hve_Latn,False,,
+engx,206,ijc_Latn,False,,
+engx,207,irk_Latn,False,,
+engx,208,jmc_Latn,False,,
+engx,209,jnj_Latn,False,,
+engx,210,kaa_Cyrl,False,,
+engx,211,kai_Latn,False,,
+engx,212,kal_Latn,False,,
+engx,213,kek_Latn,False,,
+engx,214,khq_Latn,False,,
+engx,215,khw_Arab,False,,
+engx,216,kls_Arab,False,,
+engx,217,knw_Latn,False,,
+engx,218,kor_Kore,False,,
+engx,219,krt_Latn,False,,
+engx,220,kru_Deva,False,,
+engx,221,ksf_Latn,False,,
+engx,222,ktu_Latn,False,,
+engx,223,kuj_Latn,False,,
+engx,224,kwy_Latn,False,,
+engx,225,kxp_Arab,False,,
+engx,226,led_Latn,False,,
+engx,227,lgg_Latn,False,,
+engx,228,lir_Latn,False,,
+engx,229,loa_Latn,False,,
+engx,230,loh_Latn,False,,
+engx,231,maf_Latn,False,,
+engx,232,mam_Latn,False,,
+engx,233,mas_Latn,False,,
+engx,234,mey_Latn,False,,
+engx,235,mie_Latn,False,,
+engx,236,miq_Latn,False,,
+engx,237,mtq_Latn,False,,
+engx,238,mzl_Latn,False,,
+engx,239,naq_Latn,False,,
+engx,240,nhe_Latn,False,,
+engx,241,nlv_Latn,False,,
+engx,242,pbs_Latn,False,,
+engx,243,pcm_Latn,False,,
+engx,244,por_Latn_braz1246,False,,
+engx,245,quc_Latn,False,,
+engx,246,quh_Latn,False,,
+engx,247,quz_Latn,False,,
+engx,248,rob_Latn,False,,
+engx,249,roh_Latn,False,,
+engx,250,sba_Latn,False,,
+engx,251,sgc_Latn,False,,
+engx,252,sif_Latn,False,,
+engx,253,skr_Arab,False,,
+engx,254,sme_Latn,False,,
+engx,255,sro_Latn,False,,
+engx,256,tam_Latn,False,,
+engx,257,tda_Latn,False,,
+engx,258,tel_Latn,False,,
+engx,259,toc_Latn,False,,
+engx,260,tpl_Latn,False,,
+engx,261,tsg_Latn,False,,
+engx,262,tsz_Latn,False,,
+engx,263,tui_Latn,False,,
+engx,264,tzh_Latn,False,,
+engx,265,urd_Latn,False,,
+engx,266,ven_Latn,False,,
+engx,267,vmw_Latn,False,,
+engx,268,wlv_Latn,False,,
+engx,269,wuu_Hans,False,,
+engx,270,xuu_Latn,False,,
+engx,271,ydg_Arab,False,,
+engx,272,yua_Latn,False,,
+engx,273,zai_Latn,False,,
+engx,274,zne_Latn,False,,
