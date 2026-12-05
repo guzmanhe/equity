@@ -28,6 +28,11 @@ All results are **English to X**. The X to English per-model results (`x2en-2026
 | `tokenization_vs_performance_equity.py`, `plot_tokenization_vs_performance.py` | tokenization vs performance equity (`--metric gini\|max_min`, `--y auc2\|chrf_ratio\|err_ratio`) |
 | `cumulative_xen.py` | pooled x to en vs en to x cumulative chrF++ |
 
+## GMMLU and Bouquet (first pass)
+
+- `code/gmmlu_analysis.py` -> `results/gmmlu/`: Global-MMLU Lite accuracy per model and language, accuracy gap, cumulative curve in resource order, CS vs CA gap, agreement with FLORES.
+- `code/bouquet_analysis.py` -> `results/bouquet/`: the facebook/bouquet `mt_benchmark_micro` scores (10 models, 1,062 pairs each, one sentence per pair), by direction, metric agreement, and a cross-check against FLORES. The Bouquet input files are not included; download them from the Space at `data/mt_benchmark_micro/`.
+
 ## Inputs (not included)
 
 The raw data is a gated Hugging Face dataset with redistribution terms, so it is not in this repository. To rerun, obtain these yourself:
