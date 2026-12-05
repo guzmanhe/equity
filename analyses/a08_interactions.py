@@ -50,20 +50,6 @@ def _corr(t: pd.DataFrame, pairs: list[tuple[str, str, str]]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _scatter(t, x, y, name, title, xlabel, ylabel, fl, out, logx=False, fit=True, frontier=None, note=None, cost_x=False):
-    d = t.reset_index()
-    fig, ax = P.new_axes()
-    P.scatter_models(ax, d, x, y, logx=logx, fit=fit, flagged=fl, frontier=frontier, xlabel=xlabel, ylabel=ylabel, cost_x=cost_x)
-    rho = C.spearman(t[x], t[y])
-    ax.set_title(title)
-    ax.text(0.99, 0.02, f"Spearman rho = {rho:.2f} (n = {len(t)})" + (f"; {note}" if note else ""), transform=ax.transAxes,
-            ha="right", fontsize=8.5, color=P.MUTE)
-    P.lab_legend(ax, d.model)
-    if fl:
-        P.dagger_note(fig)
-    return P.save(fig, K.fig_path(out, name)).name
-
-
 def _joshi_colors(joshi: pd.Series) -> list[str]:
     return [PAL.JOSHI_COLORS.get(int(j), PAL.JOSHI_UNKNOWN) if pd.notna(j) else PAL.JOSHI_UNKNOWN for j in joshi]
 
@@ -103,6 +89,7 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
     tabs = {d: model_table(df, d) for d in K.DIRECTIONS}
     representative = model or choose_representative(tabs, {d: K.flagged(df, d) for d in K.DIRECTIONS})
     res["representative_model"] = representative
+    frames, keep_frames = {}, {}
     for d in K.DIRECTIONS:
         sfx, fl, lab = K.suffix(d), K.flagged(df, d), K.DIRECTION_LABEL[d]
         t, perf, cost = tabs[d]
@@ -118,18 +105,8 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
         K.save_table(corr, out, f"interactions_correlations{sfx}", index=False)
         res[d] = {r.question: round(r.spearman, 2) for r in corr.itertuples()}
 
-        pe = "1-AUC on chrF++ (lower = more equitable)"
-        ce = "Cost equity: Gini of per-language cost (lower = more equitable)"
-        cost_lab = f"Mean cost per 1,000 sentences (USD, log scale), {lab}"
-        figs.append(_scatter(t, "mean_chrfpp", "perf_gap_1_minus_auc", f"interaction_perf_vs_perf_equity{sfx}",
-                             f"Mean performance vs performance equity, {lab}", f"Mean chrF++ across languages, {lab}", pe, fl, out,
-                             note="rho excludes models marked †" if fl else None))
-        figs.append(_scatter(t, "mean_cost_per_1k", "cost_gini", f"interaction_cost_vs_cost_equity{sfx}",
-                             f"Mean cost vs cost equity, {lab}", cost_lab, ce, fl, out, logx=True, cost_x=True))
-        figs.append(_scatter(t, "mean_cost_per_1k", "mean_chrfpp", f"interaction_perf_vs_cost{sfx}",
-                             f"Mean performance vs mean cost, {lab}", cost_lab, f"Mean chrF++ across languages, {lab}", fl, out, logx=True, cost_x=True))
-        figs.append(_scatter(t, "cost_gini", "perf_gap_1_minus_auc", f"interaction_perf_equity_vs_cost_equity{sfx}",
-                             f"Performance equity vs cost equity, {lab}", ce, pe, fl, out))
+        frames[d] = t.reset_index()
+        keep_frames[d] = keep.reset_index()
 
         # which languages suffer: per-language cost vs performance
         lang_rho = pd.Series({m: C.spearman(cost[m], perf[m]) for m in perf.columns}, name="spearman_cost_vs_chrfpp")
@@ -175,6 +152,28 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
             P.dagger_note(fig)
         fig.tight_layout(rect=(0, 0.02, 1, 0.97))
         figs.append(P.save(fig, K.fig_path(out, f"languages_cost_vs_performance_grid{sfx}")).name)
+    # the four interaction scatters, both directions in one figure
+    fl_x = K.flagged(df, "x-en")
+    pe = f"Performance equity: 1-AUC on chrF++ (lower = more equitable)"
+    ce = "Cost equity: Gini of per-language cost (lower = more equitable)"
+    cost_lab = "Mean cost per 1,000 sentences (USD, log scale)"
+    perf_lab = "Mean chrF++ across the 202 languages"
+    for (x, y, name, title, xl, yl, logx, q) in (
+            ("mean_chrfpp", "perf_gap_1_minus_auc", "interaction_perf_vs_perf_equity", "Mean performance vs performance equity", perf_lab, pe, False, 0),
+            ("mean_cost_per_1k", "cost_gini", "interaction_cost_vs_cost_equity", "Mean cost vs cost equity", cost_lab, ce, True, 1),
+            ("mean_cost_per_1k", "mean_chrfpp", "interaction_perf_vs_cost", "Mean performance vs mean cost", cost_lab, perf_lab, True, 2),
+            ("cost_gini", "perf_gap_1_minus_auc", "interaction_perf_equity_vs_cost_equity", "Performance equity vs cost equity", ce, pe, False, 3)):
+        fig, ax = P.new_axes((11, 6.4))
+        P.scatter_directions(ax, frames, x, y, flagged=fl_x, logx=logx, cost_x=logx, fit=True)
+        ax.set_xlabel(xl)
+        ax.set_ylabel(yl)
+        ax.set_title(title + ", both directions", pad=22)
+        rho = {d: C.spearman(keep_frames[d][x], keep_frames[d][y]) for d in K.DIRECTIONS}
+        ax.text(0.0, 1.015, "Spearman rho: " + " | ".join(f"{P.DIR_NAMES[d]} {r:.2f} (n={len(keep_frames[d])})" for d, r in rho.items())
+                + "; X to English leaves out models marked \u2020", transform=ax.transAxes, ha="left", va="bottom", fontsize=8.5, color=P.MUTE)
+        P.direction_legends(ax, frames["en-x"].model, fit=True)
+        P.dagger_note(fig)
+        figs.append(P.save(fig, K.fig_path(out, name)).name)
     return {"figures": figs, **res}
 
 

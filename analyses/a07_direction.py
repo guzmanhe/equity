@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import matplotlib.pyplot as plt
+
 from equitylib import compute as C
 from equitylib import io, plots as P
 from analyses import _common as K
@@ -34,8 +36,8 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     t["share_langs_better_into"] = (xen > enx).mean()
     t["rank_en_x"] = t.chrfpp_en_x.rank(ascending=False).astype(int)
     t["rank_x_en"] = t.chrfpp_x_en.rank(ascending=False).astype(int)
-    p_enx = K.flores(df, "pass_rate_50", "en-x")[models]
-    p_xen = K.flores(df, "pass_rate_50", "x-en")[models]
+    p_enx = K.flores(df, K.PASS_METRIC, "en-x")[models]
+    p_xen = K.flores(df, K.PASS_METRIC, "x-en")[models]
     t["one_minus_auc2_en_x"], t["one_minus_auc2_x_en"] = C.gap_auc(p_enx), C.gap_auc(p_xen)
     t["avg_pass_en_x_pct"], t["avg_pass_x_en_pct"] = p_enx.mean() * 100, p_xen.mean() * 100
     t["reproduces_references"] = t.index.isin(fl)
@@ -48,28 +50,35 @@ def run(df: pd.DataFrame, out: Path) -> dict:
 
     def dumbbell(col_out, col_in, order_by, xlabel, title, name):
         order = t.sort_values(order_by).index
-        fig, ax = P.new_axes((9.5, 7.0))
+        fig, ax = P.new_axes((10, 7.0))
         for i, m in enumerate(order):
             c = P.color_of(m)
-            ax.plot([t.loc[m, col_out], t.loc[m, col_in]], [i, i], color=c, lw=2.2, alpha=0.8)
-            ax.scatter(t.loc[m, col_out], i, s=60, facecolor="white", edgecolor=c, linewidth=2, zorder=3)
-            ax.scatter(t.loc[m, col_in], i, s=60, color=c, zorder=3)
+            ax.plot([t.loc[m, col_out], t.loc[m, col_in]], [i, i], color=c, lw=2.0, alpha=0.55, zorder=2)
+            ax.scatter(t.loc[m, col_out], i, s=70, marker=P.DIR_MARKERS["en-x"], color=c, edgecolor="#333333", linewidth=0.6, zorder=3)
+            ax.scatter(t.loc[m, col_in], i, s=80, marker=P.DIR_MARKERS["x-en"], color=c, edgecolor="#333333", linewidth=0.6, zorder=3)
         ax.set_yticks(range(len(order)))
         ax.set_yticklabels([P.short(m, fl) for m in order])
+        for i, m in enumerate(order):
+            ax.text(1.005, i, f"{t.loc[m, col_in] - t.loc[m, col_out]:+.2f}" if abs(t.loc[m, col_in]) < 5 else f"{t.loc[m, col_in] - t.loc[m, col_out]:+.1f}",
+                    transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=8.5, color=P.INK)
+        ax.text(1.005, len(order) - 0.45, "X to English\nminus English to X", transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=7.5, color=P.MUTE)
         ax.set_xlabel(xlabel)
         ax.set_title(title)
         ax.grid(axis="y", visible=False)
+        ax.margins(y=0.03)
+        ax.legend(handles=[plt.Line2D([], [], marker=P.DIR_MARKERS[d], ls="", color="#888888", markeredgecolor="#333333", label=P.DIR_NAMES[d])
+                           for d in ("en-x", "x-en")], loc="lower right", fontsize=9)
         if fl:
             P.dagger_note(fig)
         return P.save(fig, K.fig_path(out, name)).name
 
     # 1. mean chrF++ out of and into English (higher is better)
     figs.append(dumbbell("chrfpp_en_x", "chrfpp_x_en", "chrfpp_x_en",
-                         "Mean chrF++ over the 202 languages (hollow = English to X, filled = X to English)",
+                         "Mean chrF++ over the 202 languages",
                          "Into vs out of English, by model", "direction_by_model"))
     # 2. equity in the two directions (1-AUC2; lower is more even)
     figs.append(dumbbell("one_minus_auc2_en_x", "one_minus_auc2_x_en", "one_minus_auc2_x_en",
-                         "1-AUC2 over the 202 languages (hollow = English to X, filled = X to English; lower = more even)",
+                         f"1-AUC2 over the 202 languages (pass = chrF++ > {K.PASS_THRESHOLD}; lower = more even)",
                          "Equity in the two directions, by model", "direction_equity"))
 
     # 3. pooled cumulative curves over the models that do not reproduce the references
@@ -79,13 +88,16 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     cum = C.cumulative_mean(cum, order_l)
     K.save_table(cum.assign(language_added=order_l), out, "direction_cumulative_pooled")
     fig, ax = P.new_axes((10.5, 6.0))
-    for col, c in zip(cum.columns, (P.BLUE, P.BROWN)):
-        ax.plot(cum.index, cum[col], color=c, lw=2.4)
+    for col, c, d_ in zip(cum.columns, (P.BLUE, P.BROWN), ("x-en", "en-x")):
+        ax.plot(cum.index, cum[col], color=c, lw=2.2, ls="-" if d_ == "en-x" else "--", marker=P.DIR_MARKERS[d_],
+                markevery=(10 if d_ == "en-x" else 0, 20), markersize=7, markerfacecolor=c)
         ax.annotate(f"{col} {cum[col].iloc[-1]:.1f}", (cum.index.max(), cum[col].iloc[-1]), xytext=(6, 0), textcoords="offset points",
                     va="center", fontsize=9, color=P.INK, annotation_clip=False)
     ax.set_xlabel("Number of languages in the set (most resourced first)")
     ax.set_ylabel("Mean chrF++ over the first N languages")
     ax.set_xlim(1, len(order_l))
+    ax.axvspan(1, 10, color="#f2f2f2", zorder=0)
+    ax.text(10, ax.get_ylim()[0], " fewer than 10 languages: noisy", fontsize=7.5, color=P.MUTE, va="bottom", ha="left")
     ax.set_title("Mean chrF++ as languages are added: into vs out of English")
     fig.text(0.01, -0.02, f"Pooled over the {len(keep)} models that do not reproduce the English references; one curve per direction.",
              fontsize=8.5, color=P.MUTE)

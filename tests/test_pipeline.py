@@ -28,7 +28,7 @@ def test_flores_is_complete_for_scored_models(df):
     w = io.full_models(io.wide(df, "flores", "chrfpp", "en-x"))
     assert w.shape[1] == 16                       # mistral-large-4-0 (18 languages) is dropped
     assert w.notna().sum().min() >= 202           # every scored model covers all ranked languages
-    v = io.wide(df, "flores", "pass_rate_50", "en-x").stack().dropna()
+    v = io.wide(df, "flores", "pass_rate_60", "en-x").stack().dropna()
     assert v.between(0, 1).all()
 
 

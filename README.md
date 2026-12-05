@@ -80,9 +80,9 @@ Frames are `wide`: one row per language, one column per model (or tokenizer). Ev
 ```python
 from equitylib import io, compute as C
 df = io.load("data/equity_dataset.csv.gz")
-pass50 = io.full_models(io.wide(df, "flores", "pass_rate_50", "en-x"))
-C.gap_auc(pass50)                                           # 1-AUC2 per model
-C.cumulative_gap(pass50, C.language_order(pass50.index, io.languages(df)).lang)
+pass60 = io.full_models(io.wide(df, "flores", "pass_rate_60", "en-x"))
+C.gap_auc(pass60)                                           # 1-AUC2 per model
+C.cumulative_gap(pass60, C.language_order(pass60.index, io.languages(df)).lang)
 ```
 
 ## The dataset file
@@ -134,7 +134,7 @@ Figures follow token-cost-equity's plots: the same brand colour per lab (`equity
 
 - **Cost** (in `a08_interactions`) is the billed cost of the final attempt of each sentence, so it includes reasoning tokens; for models that reason a lot (about 90% of the output for `grok-4.7` and the Qwen models) per-language cost reflects reasoning length as much as tokenization. **Cost equity** is the Gini of the per-language cost (as in token-cost-equity); performance equity is 1-AUC on chrF++. The representative model for the per-language figure is chosen to be strong, not to reproduce the references and to use almost no reasoning tokens (it is `gemini-4-carbon`); change it with `analyses.a08_interactions.run(df, out, model=...)`.
 
-- **pass**: sentence-level chrF++ above 50 (the data is on a 0 to 100 scale; this is 0.5 on a 0 to 1 scale), first sample only.
+- **pass**: sentence-level chrF++ above **60** (the data is on a 0 to 100 scale; this is 0.6 on a 0 to 1 scale), first sample only. The threshold is one constant, `PASS_THRESHOLD` in `analyses/_common.py`; the dataset has pass rates at 30, 40, 50 and 60 and `a02_pass_at_1` reports how little the model ranking changes with it.
 - **Language set**: the 202 evaluated target languages that have a resource rank. English is not a target in the English-to-X run, and `ajp_Arab` has no rank in token-cost-equity.
 - **Both directions are analysed** (English to X; X to English, files with an `_xen` suffix). `claude-fable-5.2` and `claude-opus-5.5` reproduce English FLORES references verbatim in their X to English output (28.9% and 7.7% of sentences, against 2.3% or less for the others), so their X to English scores reflect recall: they are marked with a dagger and left out of frontiers and pooled curves. A model is flagged when more than 5% of its outputs equal the reference.
 - For the two models that changed provider between the runs (`deepseek-v4-pro-0813`, `gemini-4-argon`), the direction comparison uses the English-to-X re-run on the new provider, so both directions use the same provider.

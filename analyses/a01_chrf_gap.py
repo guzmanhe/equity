@@ -1,4 +1,4 @@
-"""1-AUC on chrF++ per model, against cost and against mean quality (FLORES, both directions)."""
+"""1-AUC on chrF++ per model, against cost and against mean quality (FLORES, both directions in one figure)."""
 from pathlib import Path
 
 import pandas as pd
@@ -9,7 +9,7 @@ from analyses import _common as K
 
 
 def run(df: pd.DataFrame, out: Path) -> dict:
-    figs, n_models = [], {}
+    tables, n_models = {}, {}
     for d in K.DIRECTIONS:
         w, sfx, fl = K.flores(df, "chrfpp", d), K.suffix(d), K.flagged(df, d)
         cost = io.select(df, "cost", "usd_per_1k_translations", d).set_index("model")["value"]
@@ -22,27 +22,24 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         t = t.sort_values("one_minus_auc")
         t.index.name = "model"
         K.save_table(t, out, f"chrf_gap_by_model{sfx}")
-        dd = t.reset_index()
-        lab = K.DIRECTION_LABEL[d]
-
-        fig, ax = P.new_axes()
-        P.scatter_models(ax, dd, "usd_per_1k", "one_minus_auc", frontier=dd.on_cost_frontier, logx=True, flagged=fl, cost_x=True,
-                         xlabel=f"Cost per 1,000 translations (USD, log scale), {lab}", ylabel="1-AUC on chrF++ (lower = more even)")
-        ax.set_title(f"Equity gap vs cost, {lab}")
-        P.lab_legend(ax, dd.model, loc="upper right")
-        if fl:
-            P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, f"gap_vs_cost{sfx}")).name)
-
-        fig, ax = P.new_axes()
-        P.scatter_models(ax, dd, "mean_chrfpp", "one_minus_auc", frontier=dd.on_quality_frontier, flagged=fl,
-                         xlabel=f"Mean chrF++ across languages, {lab}", ylabel="1-AUC on chrF++ (lower = more even)")
-        ax.set_title(f"Equity gap vs mean quality, {lab}")
-        P.lab_legend(ax, dd.model, loc="upper right")
-        if fl:
-            P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, f"gap_vs_quality{sfx}")).name)
+        tables[d] = t.reset_index()
         n_models[d] = len(t)
+    fl = K.flagged(df, "x-en")
+    models = tables["en-x"].model
+
+    figs = []
+    for x, name, xl, logx, fkey in (
+            ("usd_per_1k", "gap_vs_cost", "Cost per 1,000 translations (USD, log scale)", True, "on_cost_frontier"),
+            ("mean_chrfpp", "gap_vs_quality", "Mean chrF++ across the 202 languages", False, "on_quality_frontier")):
+        fig, ax = P.new_axes((11, 6.4))
+        P.scatter_directions(ax, tables, x, "one_minus_auc", flagged=fl, logx=logx, cost_x=logx,
+                             frontiers={d: t[fkey] for d, t in tables.items()})
+        ax.set_xlabel(xl)
+        ax.set_ylabel("1-AUC on chrF++ (lower = more even)")
+        ax.set_title("Equity gap vs " + ("cost" if logx else "mean quality") + ", both directions")
+        P.direction_legends(ax, models, frontier=True)
+        P.dagger_note(fig)
+        figs.append(P.save(fig, K.fig_path(out, name)).name)
     return {"figures": figs, "n_models": n_models}
 
 

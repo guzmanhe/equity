@@ -9,7 +9,7 @@ from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
 
-THRESH = 50
+THRESH = K.PASS_THRESHOLD
 
 
 def run(df: pd.DataFrame, out: Path) -> dict:
@@ -49,7 +49,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         X.write_long(X.curve_long(curve, "avg_pass_pct"), out, f"avg_pass_bouquet_{direction.replace('-', '')}")
         K.save_table(curve.assign(language_added=order.lang.tolist()), out, f"bouquet_cumulative_{direction}")
         fig, ax = P.new_axes((11, 6.2))
-        P.cumulative_lines(ax, curve, vline=n_ranked, vline_label=" unranked languages, A to Z",
+        P.cumulative_lines(ax, curve, shade_until=10, vline=n_ranked, vline_label=" unranked languages, A to Z",
                            ylabel=f"Share of the first N languages with chrF++ > {THRESH} (%)", xlabel="Number of languages (ranked first, then unranked A to Z)")
         ax.set_title(f"Bouquet: pass% as languages are added, {label}")
         figs.append(P.save(fig, K.fig_path(out, f"bouquet_cumulative_{direction.replace('-', '')}")).name)

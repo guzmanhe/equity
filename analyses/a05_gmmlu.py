@@ -52,7 +52,8 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     figs.append(P.save(fig, K.fig_path(out, "gmmlu_cumulative_accuracy")).name)
 
     mat = acc.loc[order, t.index].T * 100
-    fig, ax = P.new_axes((11, 6.2))
+    mat.columns = [str(info.loc[fmap[l], "name"]).split(" (")[0] for l in order]            # language names, in resource order
+    fig, ax = P.new_axes((13, 7.4))
     P.heatmap(ax, mat, cmap="viridis", cbar_label="accuracy (%)", vmin=25)
     ax.set_title("Global-MMLU Lite accuracy by model and language (languages in resource order)")
     figs.append(P.save(fig, K.fig_path(out, "gmmlu_heatmap")).name)
