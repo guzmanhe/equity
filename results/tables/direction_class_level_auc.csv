@@ -1,0 +1,15 @@
+model,one_minus_auc_class_x_en,one_minus_auc_class_en_x,reproduces_references
+google/gemini-4-carbon,0.03653,0.10656,False
+openai/gpt-6-astra,0.04075,0.10389,False
+anthropic/claude-opus-5.5,0.04151,0.11013,True
+anthropic/claude-fable-5.2,0.04628,0.10449,True
+meta/muse-wonder,0.0548,0.11653,False
+meta/muse-spark-open,0.05859,0.11905,False
+x-ai/grok-4.7,0.05891,0.11687,False
+qwen/qwen3.8-max-0902,0.06063,0.11723,False
+qwen/qwen3.8-max-prime,0.06112,0.1175,False
+z-ai/glm-5.3,0.07604,0.12792,False
+z-ai/glm-5.3-prime,0.07832,0.127,False
+moonshotai/kimi-k3.1-pro,0.08105,0.13175,False
+minimax/minimax-m3,0.09235,0.13284,False
+cohere/command-a-plus,0.11025,0.172,False

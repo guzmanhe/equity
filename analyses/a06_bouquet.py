@@ -1,0 +1,69 @@
+"""Bouquet micro (facebook/bouquet): scores by direction, metric agreement, cumulative pass% with a combined
+language order, and a cross-check against our FLORES scores. One sentence per pair, so only aggregates are reliable."""
+from pathlib import Path
+
+import pandas as pd
+
+from equitylib import compute as C
+from equitylib import io, plots as P
+from analyses import _common as K
+
+BOUQUET_TO_FGEVAL = {"gemini-4-argon": "google/gemini-4-argon", "muse-wonder-1.0": "meta/muse-wonder"}
+THRESH = 50
+
+
+def run(df: pd.DataFrame, out: Path) -> dict:
+    b = io.select(df, "bouquet")
+    info = io.languages(df)
+    metrics = ["chrfpp", "metricx", "glotlid_score", "glotlid_x_metricx"]
+    wide_rows = b.pivot_table(index=["model", "direction", "src_lang", "tgt_lang"], columns="metric", values="value").reset_index()
+    wide_rows["pass"] = (wide_rows.chrfpp > THRESH).astype(float)
+
+    by_dir = wide_rows.groupby(["model", "direction"])[metrics + ["pass"]].mean()
+    by_dir.columns = [c if c != "pass" else f"pass_chrfpp_{THRESH}" for c in by_dir.columns]
+    K.save_table(by_dir, out, "bouquet_by_model_direction")
+    overall = wide_rows.groupby("model")[metrics + ["pass"]].mean().sort_values("glotlid_x_metricx", ascending=False)
+    K.save_table(overall, out, "bouquet_by_model")
+    agree = wide_rows[metrics].corr(method="spearman")
+    K.save_table(agree, out, "bouquet_metric_agreement")
+
+    # into vs out of English, paired by language
+    xe = io.wide(df, "bouquet", "chrfpp", "x-eng")
+    ex = io.wide(df, "bouquet", "chrfpp", "eng-x")
+    common = xe.index.intersection(ex.index)
+    gap = pd.DataFrame({"chrf_into_english": xe.loc[common].mean(), "chrf_out_of_english": ex.loc[common].mean()})
+    gap["gap"] = gap.chrf_into_english - gap.chrf_out_of_english
+    gap["share_langs_better_into"] = (xe.loc[common] > ex.loc[common]).mean()
+    K.save_table(gap.sort_values("gap", ascending=False), out, "bouquet_direction_gap")
+
+    # cumulative pass% with the combined order: ranked languages first (exact + near matches), then A to Z
+    figs, summary = [], {}
+    for direction, label in (("x-eng", "Into English (x to eng)"), ("eng-x", "Out of English (eng to x)")):
+        w = io.wide(df, "bouquet", "chrfpp", direction)
+        passes = (w > THRESH).where(w.notna()) * 100.0
+        order = C.language_order(w.index, info, near=True)
+        n_ranked = int((order.match_type != "none").sum())
+        curve = C.cumulative_mean(passes, order.lang.tolist())
+        K.save_table(order, out, f"bouquet_language_order_{direction}", index=False)
+        K.save_table(curve.assign(language_added=order.lang.tolist()), out, f"bouquet_cumulative_{direction}")
+        fig, ax = P.new_axes((11, 6.2))
+        P.cumulative_lines(ax, curve, vline=n_ranked, vline_label=" unranked languages, A to Z",
+                           ylabel=f"Share of the first N languages with chrF++ > {THRESH} (%)", xlabel="Number of languages (ranked first, then unranked A to Z)")
+        ax.set_title(f"Bouquet: pass% as languages are added, {label}")
+        figs.append(P.save(fig, K.fig_path(out, f"bouquet_cumulative_{direction.replace('-', '')}")).name)
+        summary[direction] = {"languages": len(order), "ranked": n_ranked,
+                              "exact": int((order.match_type == "exact").sum()), "near": int((order.match_type == "near").sum())}
+
+    # cross-check with our FLORES scores on the two shared models (eng->x)
+    fl = io.wide(df, "flores", "chrfpp", "en-x")
+    rows = []
+    for bm, fm in BOUQUET_TO_FGEVAL.items():
+        j = pd.concat([ex[bm].rename("bouquet"), fl[fm].rename("flores")], axis=1, join="inner").dropna()
+        rows.append(dict(bouquet_model=bm, fgeval_model=fm, shared_languages=len(j), rank_corr=C.spearman(j.bouquet, j.flores),
+                         mean_bouquet=j.bouquet.mean(), mean_flores=j.flores.mean()))
+    K.save_table(pd.DataFrame(rows), out, "bouquet_vs_flores_crosscheck", index=False)
+    return {"figures": figs, "languages": summary, "crosscheck_rank_corr": [round(r["rank_corr"], 2) for r in rows]}
+
+
+if __name__ == "__main__":
+    K.main(run)

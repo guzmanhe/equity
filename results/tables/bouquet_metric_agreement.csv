@@ -1,0 +1,5 @@
+metric,chrfpp,metricx,glotlid_score,glotlid_x_metricx
+chrfpp,1.0,-0.74933,0.30259,0.69412
+metricx,-0.74933,1.0,-0.34092,-0.86188
+glotlid_score,0.30259,-0.34092,1.0,0.6023
+glotlid_x_metricx,0.69412,-0.86188,0.6023,1.0
