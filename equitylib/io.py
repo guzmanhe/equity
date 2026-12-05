@@ -66,11 +66,6 @@ def provenance(df: pd.DataFrame) -> pd.DataFrame:
     return p[["model", "label", "note"]].rename(columns={"model": "source", "label": "revision", "note": "repo"}).reset_index(drop=True)
 
 
-def model_sizes(df: pd.DataFrame, metric: str = "params_total_b") -> pd.Series:
-    """Model size in billions of parameters, for the models that have one in data/model_sizes.csv."""
-    return select(df, "model_size", metric).set_index("model")["value"]
-
-
 def full_models(w: pd.DataFrame, min_langs: int = 50) -> pd.DataFrame:
     """Drop models scored on fewer than ``min_langs`` languages (mistral-large-4-0 failed its pilot)."""
     return w.loc[:, w.notna().sum() >= min_langs]

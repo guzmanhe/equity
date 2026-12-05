@@ -31,7 +31,6 @@ model_alias     evaluated model -> Bouquet model name (label), where the model i
 cost_lang       realised cost per sentence by model and language (usd_per_sentence for the final attempts, with retries,
                 and billed prompt / completion / reasoning tokens per sentence), direction en-x or x-en; for en-x the cost
                 of writing the language, for x-en the cost of reading it
-model_size      params_total_b, params_active_b (billions) from data/model_sizes.csv, where known
 provenance      upstream revision each source was downloaded at (metric ``revision``, label = commit, note = repo)
 sotm_pooled     en_x, x_en per language, mean over the 12 models without memorised references
 sotm_class      class_score per (model, Joshi class); label = ``joshi_<k>``; direction en-x or x-en or gmmlu
@@ -163,21 +162,6 @@ def cost_language_rows(raw: Path) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
-SIZES_PATH = Path(__file__).resolve().parents[1] / "data" / "model_sizes.csv"
-
-
-def size_rows(path: str | Path = SIZES_PATH) -> pd.DataFrame:
-    """Model sizes in billions of parameters from data/model_sizes.csv (blank cells are skipped)."""
-    s = pd.read_csv(path, keep_default_na=False)
-    rows = []
-    for r in s.itertuples():
-        for col in ("params_total_b", "params_active_b"):
-            v = getattr(r, col)
-            if v != "":
-                rows.append(dict(model=r.model, metric=col, value=float(v), label=r.source, note=r.note))
-    return _block("model_size", pd.DataFrame(rows, columns=["model", "metric", "value", "label", "note"]))
-
-
 def token_rows(tok: pd.DataFrame, aliases: pd.DataFrame) -> pd.DataFrame:
     """Token counts for the tokenizers the evaluated models use, plus the model -> tokenizer / Bouquet-name maps."""
     t = tok[tok["model"].isin(set(aliases["tokenizer"]))].rename(columns={"iso_script": "lang"})   # `model` = tokenizer name
@@ -239,7 +223,7 @@ def build(raw_dir: str | Path = "data/raw", aliases: str | Path = ALIASES_PATH) 
              cost_rows(pd.read_csv(hf / "x2en_cost_quality_flores.csv"), "x-en"),
              reference_rows(pd.read_csv(hf / "main_reference_exact_match.csv"), "en-x"),
              reference_rows(pd.read_csv(hf / "x2en_reference_exact_match.csv"), "x-en"),
-             token_rows(tok, load_aliases(aliases)), cost_language_rows(raw), size_rows(),
+             token_rows(tok, load_aliases(aliases)), cost_language_rows(raw),
              sotm_rows(pd.read_csv(hf / "direction_languages.csv"), pd.read_csv(hf / "resource_cliff.csv")),
              bouquet_rows(raw), provenance_rows(raw)]
     df = pd.concat(parts, ignore_index=True)

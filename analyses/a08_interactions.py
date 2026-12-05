@@ -1,11 +1,10 @@
-"""How performance, performance equity, cost, cost equity and model size interact; which languages suffer.
+"""How performance, performance equity, cost and cost equity interact; which languages suffer.
 
 Definitions (all per direction; English to X is the primary one)
   mean performance     mean chrF++ over the 202 evaluated languages
   performance equity   1-AUC on chrF++ (lower = more equitable); the Gini of per-language chrF++ is in the tables
   mean cost            mean over languages of the realised cost of 1,000 sentences (USD), final attempts, incl. reasoning
   cost equity          Gini of the per-language cost (lower = more equitable), as in token-cost-equity; max/min in the tables
-  model size           total parameters (billions) from data/model_sizes.csv, only where known
 """
 from pathlib import Path
 
@@ -16,8 +15,6 @@ import pandas as pd
 from equitylib import compute as C
 from equitylib import io, palette as PAL, plots as P
 from analyses import _common as K
-
-MIN_SIZES = 4          # size figures need at least this many models with a known size
 
 
 def _cost_per_1k(df: pd.DataFrame, direction: str, like: pd.DataFrame) -> pd.DataFrame:
@@ -103,7 +100,6 @@ def choose_representative(tabs: dict, flagged: dict) -> str:
 def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
     info = io.languages(df)
     figs, res = [], {}
-    sizes = io.model_sizes(df)
     tabs = {d: model_table(df, d) for d in K.DIRECTIONS}
     representative = model or choose_representative(tabs, {d: K.flagged(df, d) for d in K.DIRECTIONS})
     res["representative_model"] = representative
@@ -111,7 +107,6 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
         sfx, fl, lab = K.suffix(d), K.flagged(df, d), K.DIRECTION_LABEL[d]
         t, perf, cost = tabs[d]
         t["reproduces_references"] = t.index.isin(fl)
-        t["params_total_b"] = sizes.reindex(t.index)
         K.save_table(t.sort_values("mean_chrfpp", ascending=False), out, f"interactions_by_model{sfx}")
         keep = t[~t.index.isin(fl)]                                      # correlations leave out models that recall
 
@@ -135,16 +130,6 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
                              f"Mean performance vs mean cost, {lab}", cost_lab, f"Mean chrF++ across languages, {lab}", fl, out, logx=True, cost_x=True))
         figs.append(_scatter(t, "cost_gini", "perf_gap_1_minus_auc", f"interaction_perf_equity_vs_cost_equity{sfx}",
                              f"Performance equity vs cost equity, {lab}", ce, pe, fl, out))
-
-        # model size (only where known)
-        known = t.dropna(subset=["params_total_b"])
-        if len(known) >= MIN_SIZES:
-            figs.append(_scatter(known, "params_total_b", "perf_gap_1_minus_auc", f"interaction_perf_equity_vs_size{sfx}",
-                                 f"Performance equity vs model size, {lab}", "Total parameters (billions, log scale)", pe, fl, out, logx=True, fit=False))
-            figs.append(_scatter(known, "params_total_b", "cost_gini", f"interaction_cost_equity_vs_size{sfx}",
-                                 f"Cost equity vs model size, {lab}", "Total parameters (billions, log scale)", ce, fl, out, logx=True, fit=False))
-        else:
-            res.setdefault("size_figures", f"skipped: {len(known)} model(s) have a size in data/model_sizes.csv (need {MIN_SIZES})")
 
         # which languages suffer: per-language cost vs performance
         lang_rho = pd.Series({m: C.spearman(cost[m], perf[m]) for m in perf.columns}, name="spearman_cost_vs_chrfpp")

@@ -44,7 +44,6 @@ Walk through the analysis step by step, with a report at the end: [`notebooks/eq
 ```
 data/equity_dataset.csv.gz   the single consolidated file (tidy long table), cached in the repo
 data/model_aliases.csv       model -> tokenizer (exact or proxy) and Bouquet-name table
-data/model_sizes.csv         model size in billions of parameters (mostly blank: fill in what is known)
 data/raw/                    raw downloads (git-ignored)
 equitylib/                   the library
   compute.py                 ALL equity measures (pandas only; no I/O, no plotting)
@@ -96,7 +95,6 @@ One measurement per row; columns `source, direction, model, lang, src_lang, tgt_
 | `gmmlu` | per model and language: `accuracy`, `acc_cs`, `acc_ca`, `unparseable_rate` |
 | `cost` | per model and direction: `usd_total` (all attempts) and `usd_per_1k_translations` |
 | `cost_lang` | realised cost per sentence by model and language and direction (`usd_per_sentence`, with retries, billed prompt / completion / reasoning tokens); aggregated from the run databases |
-| `model_size` | `params_total_b`, `params_active_b` from `data/model_sizes.csv` |
 | `reference_match` | share of a model's outputs identical to the English reference (`exact_match_rate`, by Joshi class and `all`) |
 | `tokens`, `tokenizer_map` | token counts per tokenizer and language; evaluated model to tokenizer (`exact` or `proxy`) |
 | `bouquet` | per model and language pair: `chrfpp`, `metricx`, `glotlid_score`, `glotlid_x_metricx` |
@@ -125,7 +123,7 @@ The full schema is in the docstring of `equitylib/build.py`.
 | `a04_tokenization` | token Gini / max-min vs performance equity; cumulative token Gini and ratio (upstream schema) |
 | `a05_gmmlu` | Global-MMLU accuracy by model and language, curve, link to translation |
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
-| `a08_interactions` | how mean performance, performance equity, cost, cost equity and model size interact (four scatter plots per direction, size plots when at least 4 sizes are known), and cost vs performance per language for one representative model and for every model |
+| `a08_interactions` | how mean performance, performance equity, cost and cost equity interact (four scatter plots per direction), and cost vs performance per language for one representative model and for every model |
 | `a07_direction` | into vs out of English per model: mean chrF++ and 1-AUC2 in both directions, pooled cumulative curves, gap by Joshi class |
 
 ## Figure style
@@ -135,7 +133,6 @@ Figures follow token-cost-equity's plots: the same brand colour per lab (`equity
 ## Definitions and caveats
 
 - **Cost** (in `a08_interactions`) is the billed cost of the final attempt of each sentence, so it includes reasoning tokens; for models that reason a lot (about 90% of the output for `grok-4.7` and the Qwen models) per-language cost reflects reasoning length as much as tokenization. **Cost equity** is the Gini of the per-language cost (as in token-cost-equity); performance equity is 1-AUC on chrF++. The representative model for the per-language figure is chosen to be strong, not to reproduce the references and to use almost no reasoning tokens (it is `gemini-4-carbon`); change it with `analyses.a08_interactions.run(df, out, model=...)`.
-- **Model size** is not in any of the sources; only `meta/muse-spark-open` has one (from its tokenizer id). The two size figures appear once `data/model_sizes.csv` has at least four sizes.
 
 - **pass**: sentence-level chrF++ above 50 (the data is on a 0 to 100 scale; this is 0.5 on a 0 to 1 scale), first sample only.
 - **Language set**: the 202 evaluated target languages that have a resource rank. English is not a target in the English-to-X run, and `ajp_Arab` has no rank in token-cost-equity.

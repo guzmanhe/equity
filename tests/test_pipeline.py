@@ -88,11 +88,6 @@ def test_cost_per_language_agrees_with_the_published_cost_table(df):
         assert ((ours / pub) > 0.7).all() and ((ours / pub) < 1.1).all()                 # final attempts only: a bit below all attempts
 
 
-def test_model_sizes_come_from_the_csv(df):
-    s = io.model_sizes(df)
-    assert s["meta/muse-spark-open"] == 816 and io.model_sizes(df, "params_active_b")["meta/muse-spark-open"] == 42
-
-
 def test_interaction_tables_and_representative_model(df):
     from analyses import _common as K
     from analyses import a08_interactions as A8
