@@ -15,6 +15,9 @@ DEFAULT_DATA = str(project_root() / "data" / "equity_dataset.csv.gz")
 
 DIRECTIONS = ("en-x", "x-en")
 DIRECTION_LABEL = {"en-x": "English to X", "x-en": "X to English"}
+ANCHOR = "fra_Latn"             # reference language for every gap: French, the best language of every model in English to X,
+                                # fixed so that gaps are comparable across models, directions and language subsets
+GMMLU_ANCHOR = "en"             # Global-MMLU reference: English, the language the questions were written in
 PASS_THRESHOLD = 60              # a sentence passes if its sentence-level chrF++ is above this (0-100 scale)
 PASS_METRIC = f"pass_rate_{PASS_THRESHOLD}"      # the dataset metric holding the share of passing sentences
 MEMORISED_THRESHOLD = 0.05      # share of outputs identical to the English reference above which a model is flagged

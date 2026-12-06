@@ -16,7 +16,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         cost = io.select(df, "cost", "usd_per_1k_translations", d).set_index("model")["value"]
         t = pd.DataFrame({
             "mean_chrfpp": w.mean(), "best_chrfpp": w.max(), "best_lang": C.best_language(w),
-            "gap": C.mean_gap(w, scale=100), "usd_per_1k": cost.reindex(w.columns)})
+            "anchor_chrfpp": w.loc[K.ANCHOR], "gap": C.mean_gap(w, scale=100, anchor=K.ANCHOR), "usd_per_1k": cost.reindex(w.columns)})
         t["reproduces_references"] = t.index.isin(fl)
         t["on_cost_frontier"] = K.frontier(t, "usd_per_1k", "gap", fl)
         t["on_quality_frontier"] = K.frontier(t, "mean_chrfpp", "gap", fl, x_better="high")
@@ -41,7 +41,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         ax.set_ylabel("gap on chrF++ (lower = more even)")
         figs.append(P.finish(fig, K.fig_path(out, name),
                              f"Rank correlation between {what} and the gap: {r['en-x']:+.2f} out of English, {r['x-en']:+.2f} into English",
-                             "Per model: gap on chrF++ (mean over languages of best-language score minus the language's score, scaled to 0-1) "
+                             "Per model: gap on chrF++ (mean over languages of the shortfall below the French score, clipped at 0, scaled to 0-1) "
                              f"against {what}, FLORES-200, both directions; ring = frontier; hatched = reproduces the English reference "
                              "(left out of the correlation)", data).name)
     return {"figures": figs, "n_models": n_models}

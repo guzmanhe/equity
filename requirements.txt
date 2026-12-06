@@ -5,6 +5,7 @@ zstandard>=0.22
 python-dotenv>=1.0
 requests>=2.28
 matplotlib>=3.7
+scipy>=1.11
 # notebook (optional)
 nbformat>=5
 nbconvert>=7

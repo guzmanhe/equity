@@ -1,0 +1,5 @@
+cost_quarter,n,median_cost_vs_cheapest,median_pass_pct,share_failing_for_median_model
+cheapest,51,1.36969,45.5,0.01961
+second,50,1.67958,22.0,0.0
+third,50,1.91914,6.5,0.16
+costliest,51,2.46515,0.0,0.66667

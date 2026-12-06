@@ -1,5 +1,5 @@
 models,n,token_metric,spearman_with_pass_rate_gap,pearson_with_pass_rate_gap,spearman_with_avg_pass
-all models,16,token_gini,0.65782,0.4959,-0.74484
-all models,16,token_max_min,0.79351,0.60764,-0.86874
-exact tokenizer matches,11,token_gini,0.3508,0.31055,-0.55125
-exact tokenizer matches,11,token_max_min,0.68793,0.47258,-0.87016
+all models,16,token_gini,0.6121,0.57274,-0.74484
+all models,16,token_max_min,0.71534,0.65886,-0.86874
+exact tokenizer matches,11,token_gini,0.36902,0.29214,-0.55125
+exact tokenizer matches,11,token_max_min,0.57859,0.45751,-0.87016

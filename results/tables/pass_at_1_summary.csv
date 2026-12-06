@@ -1,12 +1,12 @@
 model,mean,q25,median,q75,min,max,n_zero,n_langs,reproduces_references
 anthropic/claude-fable-5.2,0.26599,0.05,0.2,0.4475,0.0,0.87,27,202,False
 anthropic/claude-opus-5.5,0.2397,0.03,0.185,0.4,0.0,0.86,33,202,False
-google/gemini-4-carbon,0.24847,0.0325,0.175,0.41,0.0,0.87,30,202,False
 google/gemini-4-argon,0.24337,0.04,0.175,0.4,0.0,0.87,32,202,False
+google/gemini-4-carbon,0.24847,0.0325,0.175,0.41,0.0,0.87,30,202,False
 meta/muse-wonder,0.23624,0.0225,0.17,0.3775,0.0,0.86,36,202,False
 meta/muse-spark-open,0.22812,0.0225,0.16,0.3575,0.0,0.87,37,202,False
-x-ai/grok-4.7,0.225,0.02,0.15,0.3775,0.0,0.86,40,202,False
 openai/gpt-6-astra,0.22401,0.03,0.15,0.3775,0.0,0.84,32,202,False
+x-ai/grok-4.7,0.225,0.02,0.15,0.3775,0.0,0.86,40,202,False
 deepseek/deepseek-v4-pro-0813,0.21426,0.01,0.14,0.3375,0.0,0.85,42,202,False
 qwen/qwen3.8-max-0902,0.21005,0.01,0.13,0.3375,0.0,0.88,43,202,False
 qwen/qwen3.8-max-prime,0.20965,0.0125,0.12,0.3575,0.0,0.82,42,202,False

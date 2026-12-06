@@ -39,7 +39,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     t["rank_x_en"] = t.chrfpp_x_en.rank(ascending=False).astype(int)
     p_enx = K.flores(df, K.PASS_METRIC, "en-x")[models]
     p_xen = K.flores(df, K.PASS_METRIC, "x-en")[models]
-    t["pass_rate_gap_en_x"], t["pass_rate_gap_x_en"] = C.mean_gap(p_enx), C.mean_gap(p_xen)
+    t["pass_rate_gap_en_x"], t["pass_rate_gap_x_en"] = C.mean_gap(p_enx, anchor=K.ANCHOR), C.mean_gap(p_xen, anchor=K.ANCHOR)
     t["avg_pass_en_x_pct"], t["avg_pass_x_en_pct"] = p_enx.mean() * 100, p_xen.mean() * 100
     t["reproduces_references"] = t.index.isin(fl)
     t["en_x_from_reroute"] = t.index.isin(rerouted)

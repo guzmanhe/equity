@@ -1,0 +1,203 @@
+lang,median_cost_vs_cheapest_language,median_pass_pct,cost_quarter,name
+rus_Cyrl,1.21762,49.5,cheapest,Russian
+deu_Latn,1.24163,63.5,cheapest,German
+jpn_Jpan,1.19162,5.5,cheapest,Japanese
+fra_Latn,1.1767,84.5,cheapest,French
+spa_Latn,1.09488,31.5,cheapest,Spanish
+zho_Hans,1.0,6.0,cheapest,Chinese
+zho_Hant,1.11807,2.0,cheapest,Chinese
+por_Latn,1.13419,83.0,cheapest,Portuguese
+ita_Latn,1.18403,43.0,cheapest,Italian
+pol_Latn,1.36969,31.0,cheapest,Polish
+nld_Latn,1.28805,39.0,cheapest,Dutch
+tur_Latn,1.3117,46.0,cheapest,Turkish
+ces_Latn,1.39893,53.0,cheapest,Czech
+ind_Latn,1.12625,81.0,cheapest,Indonesian
+vie_Latn,1.22231,52.5,cheapest,Vietnamese
+kor_Hang,1.19611,10.0,cheapest,Korean
+ukr_Cyrl,1.43994,42.0,cheapest,Ukrainian
+swe_Latn,1.26263,81.0,cheapest,Swedish
+arb_Arab,1.32392,35.5,cheapest,Standard Arabic
+arb_Latn,2.1711,0.0,costliest,Standard Arabic
+ron_Latn,1.34047,70.5,cheapest,Romanian
+dan_Latn,1.2823,80.0,cheapest,Danish
+hun_Latn,1.47734,39.5,cheapest,Hungarian
+pes_Arab,1.43505,26.0,cheapest,Iranian Persian
+ell_Grek,1.75953,42.0,second,Greek
+slk_Latn,1.4826,45.5,cheapest,Slovak
+fin_Latn,1.44361,51.5,cheapest,Finnish
+tha_Thai,1.40978,20.0,cheapest,Thai
+nob_Latn,1.33522,55.0,cheapest,Norwegian Bokmål
+bul_Cyrl,1.44293,71.5,cheapest,Bulgarian
+heb_Hebr,1.36155,53.0,cheapest,Hebrew
+srp_Cyrl,1.44294,12.5,cheapest,Serbian
+hin_Deva,1.47296,32.0,cheapest,Hindi
+hrv_Latn,1.45718,46.0,cheapest,Croatian
+cat_Latn,1.30235,69.0,cheapest,Catalan
+lit_Latn,1.58274,44.5,second,Lithuanian
+slv_Latn,1.44967,43.5,cheapest,Slovenian
+est_Latn,1.43531,50.5,cheapest,Estonian
+ben_Beng,1.541,13.0,second,Bengali
+lvs_Latn,1.7497,54.0,second,Standard Latvian
+zsm_Latn,1.33078,73.0,cheapest,Standard Malay
+npi_Deva,1.65387,20.0,second,Nepali
+bos_Latn,1.44871,57.0,cheapest,Bosnian
+azb_Arab,2.14708,0.0,costliest,South Azerbaijani
+als_Latn,1.67583,51.5,second,Tosk Albanian
+tam_Taml,2.01479,27.5,third,Tamil
+kat_Geor,2.14427,23.5,costliest,Georgian
+kaz_Cyrl,1.68611,26.0,second,Kazakh
+eus_Latn,1.56285,32.0,second,Basque
+isl_Latn,1.70596,36.0,second,Icelandic
+mkd_Cyrl,1.48295,61.0,second,Macedonian
+urd_Arab,1.57184,13.0,second,Urdu
+glg_Latn,1.25723,60.5,cheapest,Galician
+hye_Armn,2.00582,39.0,third,Armenian
+mar_Deva,1.68027,18.0,second,Marathi
+uzn_Latn,1.66597,30.5,second,Northern Uzbek
+mal_Mlym,2.26204,30.0,costliest,Malayalam
+tel_Telu,2.12187,24.0,third,Telugu
+kan_Knda,2.5019,24.0,costliest,Kannada
+khk_Cyrl,2.07412,12.0,third,Halh Mongolian
+bel_Cyrl,1.79715,9.0,second,Belarusian
+mya_Mymr,2.57289,4.5,costliest,Myanmar (Burmese)
+nno_Latn,1.45051,51.0,cheapest,Norwegian Nynorsk
+guj_Gujr,2.06481,24.5,third,Gujarati
+kir_Cyrl,1.85975,13.5,third,Kyrgyz
+tgl_Latn,1.45355,57.0,cheapest,Tagalog
+khm_Khmr,2.44127,1.0,costliest,Khmer
+swh_Latn,1.52956,61.5,second,Swahili
+cym_Latn,1.66484,84.0,second,Welsh
+sin_Sinh,2.31894,19.0,costliest,Sinhala
+afr_Latn,1.37065,78.0,cheapest,Afrikaans
+pan_Guru,2.70671,19.5,costliest,Punjabi
+tat_Cyrl,1.91847,25.5,third,Tatar
+ory_Orya,3.52532,13.5,costliest,Odia
+epo_Latn,1.50294,62.0,second,Esperanto
+gle_Latn,1.78542,51.0,second,Irish
+kmr_Latn,1.84493,4.5,third,Northern Kurdish
+tgk_Cyrl,1.87955,16.5,third,Tajik
+fao_Latn,1.74645,25.5,second,Faroese
+som_Latn,1.70752,7.0,second,Somali
+lao_Laoo,2.93468,12.5,costliest,Lao
+plt_Latn,1.95572,17.5,third,Plateau Malagasy
+pbt_Arab,2.12198,1.5,costliest,Southern Pashto
+amh_Ethi,2.33012,6.0,costliest,Amharic
+ltz_Latn,1.67969,54.0,second,Luxembourgish
+oci_Latn,1.59314,59.5,second,Occitan
+bak_Cyrl,2.16063,29.5,costliest,Bashkir
+tuk_Latn,1.83515,33.0,third,Turkmen
+jav_Latn,1.48169,25.5,cheapest,Javanese
+mlt_Latn,1.83778,77.5,third,Maltese
+asm_Beng,2.08577,2.0,third,Assamese
+hau_Latn,1.60847,24.0,second,Hausa
+san_Deva,2.21132,0.0,costliest,Sanskrit
+kin_Latn,1.7789,21.5,second,Kinyarwanda
+hat_Latn,1.39896,35.0,cheapest,Haitian Creole
+ceb_Latn,1.57356,48.5,second,Cebuano
+snd_Arab,1.83297,14.0,third,Sindhi
+gla_Latn,1.90619,27.5,third,Scots Gaelic
+war_Latn,1.67947,30.0,second,Waray
+mri_Latn,1.9198,20.0,third,Maori
+ydd_Hebr,2.88652,1.0,costliest,Eastern Yiddish
+uig_Arab,2.54383,18.0,costliest,Uyghur
+yor_Latn,2.233,0.0,costliest,Yoruba
+zul_Latn,1.76775,25.0,second,Zulu
+ibo_Latn,1.87585,6.5,third,Igbo
+sun_Latn,1.52663,16.5,second,Sundanese
+bod_Tibt,3.83285,0.0,costliest,Tibetan
+sna_Latn,1.75633,9.5,second,Shona
+xho_Latn,1.8356,20.0,third,Xhosa
+quy_Latn,2.30177,0.0,costliest,Ayacucho Quechua
+smo_Latn,1.80076,17.5,third,Samoan
+grn_Latn,1.92591,2.0,third,Guarani
+nya_Latn,1.73289,11.0,second,Chichewa
+sot_Latn,1.79243,18.0,second,Sesotho
+gaz_Latn,1.90085,0.0,third,West Central Oromo
+tir_Ethi,2.70244,0.0,costliest,Tigrinya
+sag_Latn,2.24531,0.0,costliest,Sango
+lin_Latn,1.73318,9.5,second,Lingala
+lug_Latn,1.84411,3.5,third,Luganda
+wol_Latn,1.90418,0.0,third,Wolof
+aka_Latn,1.87616,2.0,third,Twi
+tsn_Latn,1.83614,14.5,third,Tswana
+run_Latn,1.84706,2.0,third,Rundi
+fij_Latn,2.04719,6.5,third,Fijian
+nso_Latn,1.84079,18.0,third,Sepedi
+ayr_Latn,2.28366,0.0,costliest,Central Aymara
+dzo_Tibt,3.86988,0.0,costliest,Dzongkha
+tso_Latn,1.94637,12.0,third,Tsonga
+ssw_Latn,1.95217,5.0,third,Swati
+kas_Arab,2.50153,0.0,costliest,Kashmiri
+kas_Deva,2.47359,0.0,costliest,Kashmiri
+yue_Hant,1.32511,0.0,cheapest,Yue Chinese
+arz_Arab,1.3247,15.5,cheapest,Egyptian Arabic
+apc_Arab,1.40507,16.0,cheapest,North Levantine Arabic
+bho_Deva,1.78865,5.0,second,Bhojpuri
+ary_Arab,1.44698,5.0,cheapest,Moroccan Arabic
+awa_Deva,1.99207,4.5,third,Awadhi
+mai_Deva,1.93279,10.0,third,Maithili
+acm_Arab,1.50017,10.0,second,Mesopotamian Arabic
+mag_Deva,1.92565,9.5,third,Magahi
+hne_Deva,2.03206,3.0,third,Chhattisgarhi
+fuv_Latn,2.12866,0.0,costliest,Nigerian Fulfulde
+aeb_Arab,1.45089,6.5,cheapest,Tunisian Arabic
+acq_Arab,1.58633,10.0,second,Ta'Izzi-Adeni Arabic
+ckb_Arab,2.08606,10.5,third,Sorani Kurdish
+azj_Latn,1.77163,12.0,second,North Azerbaijani
+ilo_Latn,1.74195,25.0,second,Ilocano
+lua_Latn,2.10304,0.0,third,Luba-Lulua
+prs_Arab,1.4023,11.5,cheapest,Dari
+umb_Latn,2.09574,0.0,third,Umbundu
+kik_Latn,2.42944,1.0,costliest,Kikuyu
+bam_Latn,2.29769,0.0,costliest,Bambara
+twi_Latn,1.91362,1.0,third,Twi
+mos_Latn,2.26253,0.0,costliest,Mossi
+kmb_Latn,2.09627,0.0,third,Kimbundu
+min_Latn,1.65371,22.5,second,Minangkabau
+min_Arab,3.14311,0.0,costliest,Minangkabau
+kon_Latn,1.98066,1.5,third,Kongo
+sat_Olck,5.79176,0.0,costliest,Santali
+bem_Latn,1.87666,1.5,third,Bemba
+luo_Latn,1.70958,0.5,second,Luo
+tpi_Latn,1.61978,9.5,second,Tok Pisin
+scn_Latn,1.63478,13.5,second,Sicilian
+ban_Latn,1.66432,8.0,second,Balinese
+bug_Latn,2.08252,0.0,third,Buginese
+kam_Latn,2.22104,0.0,costliest,Kamba
+bjn_Latn,1.73414,15.0,second,Banjar
+bjn_Arab,2.79296,0.0,costliest,Banjar
+ace_Latn,1.95879,5.0,third,Achinese
+ace_Arab,2.93587,0.0,costliest,Achinese
+lmo_Latn,1.91173,0.0,third,Lombard
+shn_Mymr,5.12678,0.0,costliest,Shan
+tzm_Tfng,3.24336,0.0,costliest,Central Atlas Tamazight
+kab_Latn,2.27003,0.0,costliest,Kabyle
+knc_Latn,2.48787,0.0,costliest,Central Kanuri
+knc_Arab,3.07633,0.0,costliest,Central Kanuri
+ewe_Latn,2.3849,2.0,costliest,Ewe
+fon_Latn,2.6515,0.0,costliest,Fon
+dyu_Latn,2.39628,0.0,costliest,Dyula
+tum_Latn,1.85214,5.5,third,Tumbuka
+mni_Beng,3.358,0.0,costliest,Meiteilon (Manipuri)
+pag_Latn,1.85743,6.0,third,Pangasinan
+srd_Latn,1.69137,35.5,second,Sardinian
+ars_Arab,1.46733,6.0,cheapest,Najdi Arabic
+kbp_Latn,3.12367,0.0,costliest,Kabiyè
+cjk_Latn,2.04285,0.0,third,Chokwe
+kac_Latn,2.3025,0.0,costliest,Kachin
+lim_Latn,1.71644,11.5,second,Limburgan
+nus_Latn,2.4803,0.0,costliest,Nuer
+vec_Latn,1.65267,8.5,second,Venetian
+lus_Latn,1.75255,2.0,second,Mizo
+ast_Latn,1.45556,49.5,cheapest,Asturian
+crh_Latn,1.90134,5.0,third,Crimean Tatar
+pap_Latn,1.49731,44.5,second,Papiamento
+lij_Latn,1.81365,11.0,third,Ligurian
+kea_Latn,1.62399,19.5,second,Kabuverdianu
+taq_Latn,2.44546,0.0,costliest,Tamasheq
+taq_Tfng,6.02535,0.0,costliest,Tamasheq
+szl_Latn,1.95564,16.0,third,Silesian
+dik_Latn,2.46515,0.0,costliest,Southwestern Dinka
+ltg_Latn,2.23861,15.0,costliest,Latgalian
+fur_Latn,1.75596,45.0,second,Friulian

@@ -68,13 +68,14 @@ Frames are `wide`: one row per language, one column per model (or tokenizer). Ev
 
 | function | what it computes |
 |---|---|
-| `mean_gap(wide, scale)` | gap: mean over languages of (best language minus the language) / scale |
+| `mean_gap(wide, scale, anchor)` | gap: mean over languages of max(reference minus the language, 0) / scale; the reference is the best language, or a fixed `anchor` (the analyses use French for FLORES, English for Global-MMLU) |
 | `gap_by_language(wide)` | the per-language distances behind it |
 | `cumulative_gap(wide, order, scale)` | the same gap on the first N languages (pass-rate gap when applied to pass rates) |
 | `cumulative_mean(wide, order)` | mean score over the first N languages |
 | `cumulative_stat(wide, order, fn)` | any statistic (for example `gini`) on the first N languages |
 | `gini`, `max_min_ratio` | Gini coefficient (same formula as token-cost-equity) and max/min ratio |
 | `language_order(langs, info, near)` | resource order from `cc_spk_rank`; with `near=True` also matches dialect tags, other scripts and macrolanguage members; unmatched languages go last, alphabetically |
+| `two_way_anova(wide)`, `tukey_nonadditivity(wide)` | variance decomposition of a complete language x model table (one value per cell) |
 | `pareto_frontier`, `spearman`, `distribution_summary`, `share_below` | helpers |
 
 ```python
@@ -125,6 +126,8 @@ The full schema is in the docstring of `equitylib/build.py`.
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
 | `a08_interactions` | how mean performance, performance equity, cost and cost equity interact (four scatter plots per direction), and cost vs performance per language for one representative model and for every model |
 | `a07_direction` | into vs out of English per model: mean chrF++ and pass-rate gap in both directions, pooled cumulative curves, gap by Joshi class |
+| `a09_anova` | two-way ANOVA (language x model) of FLORES quality: share of variance due to language and model, F tests, bootstrap intervals over languages, Tukey non-additivity, robustness checks (pass@1, arcsine, without command-a-plus, without CJK, X to English) |
+| `a10_equity_table` | performance equity by model for the report table: average pass@1 and pass-rate gap on the top 20 languages and on all 202, languages with no passing sentence, Global-MMLU English minus others |
 
 ## Figure style
 
@@ -138,7 +141,8 @@ Figures follow the [State of Multilinguality figure style guide](https://github.
 - **Language set**: the 202 evaluated target languages that have a resource rank. English is not a target in the English-to-X run, and `ajp_Arab` has no rank in token-cost-equity.
 - **Both directions are analysed** (English to X; X to English, files with an `_xen` suffix). `claude-fable-5.2` and `claude-opus-5.5` reproduce English FLORES references verbatim in their X to English output (28.9% and 7.7% of sentences, against 2.3% or less for the others), so their X to English scores reflect recall: they are marked with a hatched marker (and a dagger in labels) and left out of frontiers and pooled curves. A model is flagged when more than 5% of its outputs equal the reference.
 - For the two models that changed provider between the runs (`deepseek-v4-pro-0813`, `gemini-4-argon`), the direction comparison uses the English-to-X re-run on the new provider, so both directions use the same provider.
-- **The gap and the pass-rate gap measure unevenness, not quality.** They use each model's own best language as the reference, so a model with a weak best language looks even, and they nearly mirror the average when the best language is near a ceiling. Report them with the level.
+- **Gap reference.** Every gap is anchored on a fixed language, French for FLORES (`ANCHOR`) and English for Global-MMLU (`GMMLU_ANCHOR`) in `analyses/_common.py`, so gaps are comparable across models, directions and language subsets. Per-language shortfalls are clipped at 0: a language above the anchor counts as 0 rather than offsetting others.
+- **The gap and the pass-rate gap measure unevenness, not quality.** They use a reference language that every model scores near its ceiling in, so a model that is weak in the reference language too looks even, and on chrF++ they nearly mirror the average. Report them with the level.
 - Five models use a related model's tokenizer as a stand-in (`proxy`); the exact-match subset is the safer comparison.
 - FLORES has 100 sentences per language and Bouquet one, so single-language numbers are noisy.
 - Cost counts all attempts including retries.

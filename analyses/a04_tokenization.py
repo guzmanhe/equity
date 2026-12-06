@@ -28,7 +28,7 @@ def run(df: pd.DataFrame, out: Path, include_english: bool = True) -> dict:
         tok["token_gini_" + str(len(langs_tok))] = all_tokens.reindex(langs_tok).apply(C.gini)
         tok["token_max_min_" + str(len(langs_tok))] = all_tokens.reindex(langs_tok).apply(C.max_min_ratio)
         t = tmap.join(tok, on="tokenizer")
-        t["pass_rate_gap"] = C.mean_gap(pass_w)
+        t["pass_rate_gap"] = C.mean_gap(pass_w, anchor=K.ANCHOR)
         t["avg_pass_pct"] = pass_w.mean() * 100
         t["reproduces_references"] = t.index.isin(fl)
         t = t.sort_values("token_gini")

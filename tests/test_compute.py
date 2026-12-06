@@ -89,3 +89,46 @@ def test_spearman_and_summary():
     s = C.distribution_summary(pd.DataFrame({"m": [0.0, 0.0, 0.5, 1.0]}))
     assert s.loc["m", "n_zero"] == 2 and s.loc["m", "median"] == 0.25
     assert C.share_below(pd.DataFrame({"m": [0.1, 0.5, 0.9]}), 0.5)["m"] == pytest.approx(1 / 3)
+
+
+def test_two_way_anova_partitions_the_sum_of_squares():
+    rng = np.random.default_rng(0)
+    lang = rng.normal(0, 10, 30)[:, None]
+    model = np.array([0.0, 2.0, 4.0, 6.0])[None, :]
+    w = pd.DataFrame(50 + lang + model + rng.normal(0, 1, (30, 4)))
+    t = C.two_way_anova(w)
+    assert t.loc[["language", "model", "residual"], "ss"].sum() == pytest.approx(t.loc["total", "ss"])
+    assert t.loc[["language", "model", "residual"], "eta_sq"].sum() == pytest.approx(1.0)
+    assert t.loc["model", "df"] == 3 and t.loc["language", "df"] == 29 and t.loc["residual", "df"] == 87
+    assert t.loc["language", "eta_sq"] > t.loc["model", "eta_sq"] > t.loc["residual", "eta_sq"]
+    assert t.loc["model", "p"] < 1e-6
+
+
+def test_two_way_anova_purely_additive_table_has_no_residual():
+    w = pd.DataFrame(np.add.outer([0.0, 10.0, 20.0], [0.0, 1.0]))
+    t = C.two_way_anova(w)
+    assert t.loc["residual", "ss"] == pytest.approx(0.0, abs=1e-9)
+    assert t.loc["language", "eta_sq"] == pytest.approx(400 / 401.5)
+    with pytest.raises(ValueError):
+        C.two_way_anova(w.where(w > 0))
+
+
+def test_tukey_nonadditivity_detects_multiplicative_interaction():
+    rng = np.random.default_rng(1)
+    a, b = rng.normal(0, 5, 40), np.array([-3.0, -1.0, 1.0, 3.0])
+    w = pd.DataFrame(50 + a[:, None] + b[None, :] + 0.2 * np.outer(a, b) + rng.normal(0, 0.5, (40, 4)))
+    assert C.tukey_nonadditivity(w)["p"] < 1e-6
+
+
+def test_gaps_with_a_fixed_anchor_language():
+    w = _wide()                                                   # a: 100, 50, 0; b: 60, 60, 60
+    g = C.mean_gap(w, scale=100, anchor="l2")
+    assert g["a"] == pytest.approx((0 + 0 + 50) / 3 / 100)          # l1 scores above the anchor: counts as 0, not -50
+    assert g["b"] == pytest.approx(0.0)
+    assert C.gap_by_language(w, anchor="l2").loc["l1", "a"] == 0
+    assert C.gap_by_language(w, anchor="l2").loc["l3", "a"] == 50
+    cg = C.cumulative_gap(w, ["l1", "l2", "l3"], scale=100, anchor="l2")
+    assert cg["a"].tolist() == pytest.approx([0.0, 0.0, 50 / 3 / 100])   # anchor fixed, even before it is added
+    assert cg["a"].iloc[-1] == pytest.approx(g["a"])
+    with pytest.raises(KeyError):
+        C.mean_gap(w, anchor="xx")

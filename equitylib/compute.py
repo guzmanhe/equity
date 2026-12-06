@@ -9,7 +9,9 @@ Conventions
 
 Measures
 --------
-``mean_gap``            gap: mean over languages of (the model's best language minus the language) / scale.
+``mean_gap``            gap: mean over languages of max(reference language minus the language, 0) / scale. The reference is the
+                       model's best language by default, or a fixed ``anchor`` language (the analyses use French) so that
+                       gaps are comparable across models, directions and language subsets.
 ``cumulative_gap``     the same gap measured on the first N languages, for N = 1..K (pass-rate gap when applied to pass rates).
 ``gini``               Gini coefficient of non-negative values (same formula as token-cost-equity).
 ``max_min_ratio``      largest value divided by the smallest (only meaningful for strictly positive values).
@@ -57,19 +59,32 @@ def spearman(a: pd.Series, b: pd.Series) -> float:
     return float(j.iloc[:, 0].rank().corr(j.iloc[:, 1].rank())) if len(j) > 2 else float("nan")
 
 
-# ---------------------------------------------------------------- gaps to the best language
-def gap_by_language(wide: pd.DataFrame) -> pd.DataFrame:
-    """delta(l) = best(model) - score(model, l): how far each language is from the model's best language."""
-    return wide.rsub(wide.max(), axis=1)
+# ---------------------------------------------------------------- gaps to a reference language
+def _reference(wide: pd.DataFrame, anchor: str | None) -> pd.Series:
+    """Per-model reference score: the model's best language, or the fixed ``anchor`` language when given."""
+    if anchor is None:
+        return wide.max()
+    if anchor not in wide.index:
+        raise KeyError(f"anchor language {anchor!r} is not in the data")
+    return wide.loc[anchor]
 
 
-def mean_gap(wide: pd.DataFrame, scale: float = 1.0) -> pd.Series:
-    """gap per model: mean over languages of the gap to the model's best language, divided by ``scale``.
+def gap_by_language(wide: pd.DataFrame, anchor: str | None = None) -> pd.DataFrame:
+    """delta(l) = max(reference(model) - score(model, l), 0): how far each language falls below the reference language
+    (the model's best language, or ``anchor``). Languages that score above an anchor count as 0, so they do not offset
+    the shortfall of others (with the best language as the reference no delta is negative, so nothing changes)."""
+    return wide.rsub(_reference(wide, anchor), axis=1).clip(lower=0)
+
+
+def mean_gap(wide: pd.DataFrame, scale: float = 1.0, anchor: str | None = None) -> pd.Series:
+    """gap per model: mean over languages of ``gap_by_language`` (the shortfall below the reference language, clipped at
+    0), divided by ``scale``.
 
     Use ``scale=100`` for chrF++ (0-100) and ``scale=1`` for pass rates and accuracies (already 0-1).
-    Equals ``(best - mean) / scale``. 0 means the model is equally good on every language.
+    The reference is the model's best language by default (the gap then equals ``(best - mean) / scale`` and 0 means the
+    model is equally good on every language), or the fixed ``anchor`` language, which makes gaps comparable across models.
     """
-    return (wide.max() - wide.mean()) / scale
+    return gap_by_language(wide, anchor).mean() / scale
 
 
 def best_language(wide: pd.DataFrame) -> pd.Series:
@@ -91,10 +106,15 @@ def cumulative_mean(wide: pd.DataFrame, order: Sequence[str]) -> pd.DataFrame:
     return c
 
 
-def cumulative_gap(wide: pd.DataFrame, order: Sequence[str], scale: float = 1.0) -> pd.DataFrame:
-    """Gap to the best language measured within the first N languages: expanding max minus expanding mean."""
+def cumulative_gap(wide: pd.DataFrame, order: Sequence[str], scale: float = 1.0, anchor: str | None = None) -> pd.DataFrame:
+    """Gap measured within the first N languages: the best language among them (expanding max) minus their mean, or,
+    with ``anchor``, the mean of the shortfalls below the anchor language's score (fixed, whether or not it is among the
+    first N), each clipped at 0 as in ``gap_by_language``."""
     w = _ordered(wide, order)
-    c = (w.expanding().max() - w.expanding().mean()) / scale
+    if anchor is None:
+        c = (w.expanding().max() - w.expanding().mean()) / scale
+    else:
+        c = w.rsub(_reference(wide, anchor), axis=1).clip(lower=0).expanding().mean() / scale
     c.index = pd.RangeIndex(1, len(c) + 1, name="N")
     return c
 
@@ -175,3 +195,52 @@ def distribution_summary(wide: pd.DataFrame) -> pd.DataFrame:
 def share_below(wide: pd.DataFrame, threshold: float) -> pd.Series:
     """Share of languages whose score is below ``threshold``."""
     return (wide < threshold).mean()
+
+
+# ---------------------------------------------------------------- variance decomposition
+def two_way_anova(wide: pd.DataFrame) -> pd.DataFrame:
+    """Two-way ANOVA of a complete language x model table with one value per cell (additive model).
+
+    score[l, m] = grand mean + language effect + model effect + residual. With one value per cell the residual holds
+    the language x model interaction (plus sampling noise), so the F tests of the two main effects are tested against it.
+    Returns one row per source (``language``, ``model``, ``residual``, ``total``) with ss, df, ms, F, p, ``eta_sq``
+    (share of the total sum of squares), ``partial_eta_sq`` (ss / (ss + residual ss)) and ``omega_sq`` (less biased
+    share). Raises if the table has missing cells."""
+    from scipy import stats
+
+    x = wide.to_numpy(float)
+    if np.isnan(x).any():
+        raise ValueError("two_way_anova needs a complete table (no missing cells)")
+    n_l, n_m = x.shape
+    g = x.mean()
+    ss_l = n_m * ((x.mean(axis=1) - g) ** 2).sum()
+    ss_m = n_l * ((x.mean(axis=0) - g) ** 2).sum()
+    ss_t = ((x - g) ** 2).sum()
+    ss_r = ss_t - ss_l - ss_m
+    df_l, df_m, df_r = n_l - 1, n_m - 1, (n_l - 1) * (n_m - 1)
+    ms_r = ss_r / df_r
+    rows = {}
+    for name, ss, d in (("language", ss_l, df_l), ("model", ss_m, df_m)):
+        f = (ss / d) / ms_r
+        rows[name] = {"ss": ss, "df": d, "ms": ss / d, "F": f, "p": float(stats.f.sf(f, d, df_r)),
+                      "eta_sq": ss / ss_t, "partial_eta_sq": ss / (ss + ss_r), "omega_sq": (ss - d * ms_r) / (ss_t + ms_r)}
+    rows["residual"] = {"ss": ss_r, "df": df_r, "ms": ms_r, "eta_sq": ss_r / ss_t}
+    rows["total"] = {"ss": ss_t, "df": n_l * n_m - 1, "eta_sq": 1.0}
+    return pd.DataFrame(rows).T[["ss", "df", "ms", "F", "p", "eta_sq", "partial_eta_sq", "omega_sq"]]
+
+
+def tukey_nonadditivity(wide: pd.DataFrame) -> dict:
+    """Tukey's one-degree-of-freedom test for non-additivity on a complete language x model table: whether the
+    residual of the additive model has a multiplicative language x model component (models differing more on some
+    languages than others in proportion to the main effects). Returns ss, F, p and that component's share of the residual."""
+    from scipy import stats
+
+    x = wide.to_numpy(float)
+    n_l, n_m = x.shape
+    g = x.mean()
+    a, b = x.mean(axis=1) - g, x.mean(axis=0) - g
+    ss_n = (a @ x @ b) ** 2 / ((a ** 2).sum() * (b ** 2).sum())
+    ss_r = ((x - g - a[:, None] - b[None, :]) ** 2).sum()
+    df_e = (n_l - 1) * (n_m - 1) - 1
+    f = ss_n / ((ss_r - ss_n) / df_e)
+    return {"ss": ss_n, "F": f, "df": (1, df_e), "p": float(stats.f.sf(f, 1, df_e)), "share_of_residual": ss_n / ss_r}

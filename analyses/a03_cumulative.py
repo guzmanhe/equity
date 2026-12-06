@@ -18,7 +18,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         langs = order.lang.tolist()
 
         cum_pass = C.cumulative_mean(w, langs) * 100
-        cum_gap = C.cumulative_gap(w, langs)             # pass-rate gap (0-1)
+        cum_gap = C.cumulative_gap(w, langs, anchor=K.ANCHOR)             # pass-rate gap (0-1)
         K.save_table(cum_pass.assign(language_added=langs), out, f"cumulative_pass_pct{sfx}")
         K.save_table(cum_gap.assign(language_added=langs), out, f"cumulative_pass_gap{sfx}")
         X.write_long(X.curve_long(cum_pass, "avg_pass_pct"), out, f"avg_pass_flores200_{K.tag(d)}")
@@ -36,14 +36,14 @@ def run(df: pd.DataFrame, out: Path) -> dict:
                              cum_pass.rename_axis("N").reset_index()).name)
 
         fig, ax = P.new_axes((cs.DOUBLE, 3.8))
-        P.cumulative_lines(ax, cum_gap, ylabel="pass-rate gap: best language's pass rate minus the set's mean", flagged=fl, shade_until=10)
+        P.cumulative_lines(ax, cum_gap, ylabel="pass-rate gap: mean shortfall below the French pass rate", flagged=fl, shade_until=10)
         g50, gN = cum_gap.loc[50, keep_c].median(), cum_gap.iloc[-1][keep_c].median()
         figs.append(P.finish(fig, K.fig_path(out, f"cumulative_pass_gap{sfx}"),
                              f"The pass-rate gap of the median model grows from {g50:.2f} at 50 languages to {gN:.2f} at {len(langs)}, {lab}",
                              f"Pass-rate gap (pass = sentence chrF++ > {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}; lower = more even",
                              cum_gap.rename_axis("N").reset_index()).name)
 
-        final = pd.DataFrame({"avg_pass_pct": w.mean() * 100, "pass_rate_gap": C.mean_gap(w), "best_lang_pass": w.max() * 100,
+        final = pd.DataFrame({"avg_pass_pct": w.mean() * 100, "pass_rate_gap": C.mean_gap(w, anchor=K.ANCHOR), "best_lang_pass": w.max() * 100,
                               "n_langs_pass_zero": (w == 0).sum()}).sort_values("pass_rate_gap")
         final["reproduces_references"] = final.index.isin(fl)
         final["on_frontier"] = K.frontier(final, "avg_pass_pct", "pass_rate_gap", fl, x_better="high")
