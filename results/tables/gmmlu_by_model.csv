@@ -1,4 +1,4 @@
-model,accuracy,accuracy_non_english,english,worst_lang,worst_acc,one_minus_auc,cs_minus_ca,unparseable_rate,flores_chrfpp_same_langs,rank_corr_acc_vs_chrfpp_across_langs
+model,accuracy,accuracy_non_english,english,worst_lang,worst_acc,gap,cs_minus_ca,unparseable_rate,flores_chrfpp_same_langs,rank_corr_acc_vs_chrfpp_across_langs
 anthropic/claude-opus-5.5,0.94772,0.94727,0.9575,yo,0.905,0.01228,-0.00065,0.00196,55.81465,0.64524
 google/gemini-4-argon,0.94087,0.94011,0.9575,yo,0.91,0.01913,0.00261,0.00022,55.66156,0.4615
 openai/gpt-6-astra,0.93696,0.93625,0.9525,yo,0.895,0.01804,0.00826,0.00185,53.55115,0.63194

@@ -1,4 +1,4 @@
-model,one_minus_auc2_en_x,one_minus_auc2_x_en
+model,pass_rate_gap_en_x,pass_rate_gap_x_en
 anthropic/claude-fable-5.2,0.6040099009900988,0.11188118811881187
 anthropic/claude-opus-5.5,0.6202970297029703,0.21999999999999964
 google/gemini-4-argon,0.6266336633663369,0.33757425742574265

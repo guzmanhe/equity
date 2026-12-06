@@ -9,8 +9,8 @@ Conventions
 
 Measures
 --------
-``gap_auc``            1-AUC: mean over languages of (the model's best language minus the language) / scale.
-``cumulative_gap``     the same gap measured on the first N languages, for N = 1..K (1-AUC2 when applied to pass rates).
+``mean_gap``            gap: mean over languages of (the model's best language minus the language) / scale.
+``cumulative_gap``     the same gap measured on the first N languages, for N = 1..K (pass-rate gap when applied to pass rates).
 ``gini``               Gini coefficient of non-negative values (same formula as token-cost-equity).
 ``max_min_ratio``      largest value divided by the smallest (only meaningful for strictly positive values).
 ``cumulative_stat``    any of the above applied to the first N languages (token-cost-equity style curves).
@@ -63,8 +63,8 @@ def gap_by_language(wide: pd.DataFrame) -> pd.DataFrame:
     return wide.rsub(wide.max(), axis=1)
 
 
-def gap_auc(wide: pd.DataFrame, scale: float = 1.0) -> pd.Series:
-    """1-AUC per model: mean over languages of the gap to the model's best language, divided by ``scale``.
+def mean_gap(wide: pd.DataFrame, scale: float = 1.0) -> pd.Series:
+    """gap per model: mean over languages of the gap to the model's best language, divided by ``scale``.
 
     Use ``scale=100`` for chrF++ (0-100) and ``scale=1`` for pass rates and accuracies (already 0-1).
     Equals ``(best - mean) / scale``. 0 means the model is equally good on every language.

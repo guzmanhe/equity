@@ -1,7 +1,7 @@
 """Matplotlib helpers shared by the analysis modules, following the State of Multilinguality figure style guide
 (https://github.com/ms0017/clear_figure_style_guide, vendored as :mod:`equitylib.clear_style`).
 
-Rules applied here: grey for every mark by default; colour for at most four recurring models (``HIGHLIGHT``); direct
+Rules applied here: grey for every mark by default; colour for a handful of recurring models (``HIGHLIGHT``); direct
 labels instead of legends where they fit; a headline (the finding) and a subtitle above each figure, added last with
 :func:`finish`; lower-case axis labels with the unit in brackets; vector PDF + SVG + 300 dpi PNG + a CSV of the plotted
 numbers for every figure."""
@@ -23,6 +23,9 @@ DAGGER = "†"
 
 # The recurring models: colour follows the model in every figure (guide, section 3). Names are bare model names.
 HIGHLIGHT = {k.split("/")[-1]: v for k, v in cs.MODEL_COLOURS.items()}
+# Two more recurring models for this analysis (the guide's MODEL_COLOURS has four): the guide's yellow, and a purple that is
+# distinct from the blue, orange, aqua, yellow and pink already in use.
+HIGHLIGHT.update({"gpt-6-astra": cs.CATEGORICAL[3], "muse-wonder": "#7c5cbf"})
 
 DIR_MARKERS = {"en-x": "o", "x-en": "^"}
 DIR_NAMES = {"en-x": "English to X", "x-en": "X to English"}

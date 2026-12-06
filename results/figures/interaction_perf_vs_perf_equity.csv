@@ -1,4 +1,4 @@
-model,direction,mean_chrfpp,perf_gap_1_minus_auc,on_frontier,reproduces_reference
+model,direction,mean_chrfpp,perf_gap,on_frontier,reproduces_reference
 anthropic/claude-fable-5.2,en-x,48.69874742574262,0.2681794057425739,False,False
 anthropic/claude-opus-5.5,en-x,46.85372146534654,0.2748078053465346,False,False
 cohere/command-a-plus,en-x,23.744528613861366,0.3548287738613864,False,False

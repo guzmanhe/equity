@@ -1,4 +1,4 @@
-model,direction,cost_gini,perf_gap_1_minus_auc,on_frontier,reproduces_reference
+model,direction,cost_gini,perf_gap,on_frontier,reproduces_reference
 anthropic/claude-fable-5.2,en-x,0.1903154362042223,0.2681794057425739,False,False
 anthropic/claude-opus-5.5,en-x,0.25882340547172444,0.2748078053465346,False,False
 cohere/command-a-plus,en-x,0.48108044647912807,0.3548287738613864,False,False

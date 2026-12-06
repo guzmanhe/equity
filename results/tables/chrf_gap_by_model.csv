@@ -1,4 +1,4 @@
-model,mean_chrfpp,best_chrfpp,best_lang,one_minus_auc,usd_per_1k,reproduces_references,on_cost_frontier,on_quality_frontier
+model,mean_chrfpp,best_chrfpp,best_lang,gap,usd_per_1k,reproduces_references,on_cost_frontier,on_quality_frontier
 openai/gpt-6-astra,46.29952,70.49062,fra_Latn,0.24191,3.77746,False,True,True
 anthropic/claude-fable-5.2,48.69875,75.51669,fra_Latn,0.26818,4.69855,False,False,True
 deepseek/deepseek-v4-pro-0813,44.7372,72.16757,fra_Latn,0.2743,0.1775,False,True,False

@@ -1,4 +1,4 @@
-model,chrfpp_en_x,chrfpp_x_en,gap_into_minus_out,share_langs_better_into,rank_en_x,rank_x_en,one_minus_auc2_en_x,one_minus_auc2_x_en,avg_pass_en_x_pct,avg_pass_x_en_pct,reproduces_references,en_x_from_reroute
+model,chrfpp_en_x,chrfpp_x_en,gap_into_minus_out,share_langs_better_into,rank_en_x,rank_x_en,pass_rate_gap_en_x,pass_rate_gap_x_en,avg_pass_en_x_pct,avg_pass_x_en_pct,reproduces_references,en_x_from_reroute
 anthropic/claude-fable-5.2,48.69875,84.92605,36.22731,1.0,1,1,0.60401,0.11188,26.59901,87.81188,True,False
 anthropic/claude-opus-5.5,46.85372,73.53868,26.68496,1.0,4,2,0.6203,0.22,23.9703,75.0,True,False
 google/gemini-4-argon,47.25624,64.53022,17.27398,0.9901,3,3,0.62663,0.33757,24.33663,60.24257,False,True

@@ -1,4 +1,4 @@
-model,N,auc2
+model,N,pass_gap
 anthropic/claude-fable-5.2,1,0.0
 anthropic/claude-fable-5.2,2,0.1
 anthropic/claude-fable-5.2,3,0.276667

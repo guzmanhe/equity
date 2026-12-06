@@ -1,4 +1,4 @@
-model,tokenizer,match,token_gini,token_max_min,token_gini_203,token_max_min_203,one_minus_auc2,avg_pass_pct,reproduces_references
+model,tokenizer,match,token_gini,token_max_min,token_gini_203,token_max_min_203,pass_rate_gap,avg_pass_pct,reproduces_references
 google/gemini-4-carbon,gemini-4-carbon,exact,0.16027,5.39369,0.16146,5.60447,0.62153,24.84653,False
 google/gemini-4-argon,gemini-4-carbon,proxy,0.16027,5.39369,0.16146,5.60447,0.62663,24.33663,False
 moonshotai/kimi-k3.1-pro,moonshotai/Kimi-K3.1-Pro,exact,0.19918,11.33923,0.20079,11.33923,0.6452,18.4802,False

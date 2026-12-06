@@ -1,4 +1,4 @@
-model,mean_chrfpp,perf_gap_1_minus_auc,perf_gini,mean_cost_per_1k,cost_gini,cost_max_min,cost_premium_over_cheapest,prompt_tokens_per_sentence,completion_tokens_per_sentence,reasoning_tokens_per_sentence,reasoning_to_completion_tokens,reproduces_references
+model,mean_chrfpp,perf_gap,perf_gini,mean_cost_per_1k,cost_gini,cost_max_min,cost_premium_over_cheapest,prompt_tokens_per_sentence,completion_tokens_per_sentence,reasoning_tokens_per_sentence,reasoning_to_completion_tokens,reproduces_references
 anthropic/claude-fable-5.2,48.69875,0.26818,0.15279,4.69833,0.19032,6.61163,0.73948,82.03838,101.04964,2.03731,0.02016,False
 google/gemini-4-carbon,47.37733,0.28015,0.16232,0.38859,0.13452,3.66529,0.60574,81.09598,61.49994,0.0,0.0,False
 google/gemini-4-argon,46.94354,0.28781,0.16596,0.76795,0.13111,3.80585,0.60324,78.72159,61.05297,0.0,0.0,False

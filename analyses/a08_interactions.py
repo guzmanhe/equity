@@ -2,7 +2,7 @@
 
 Definitions (all per direction; English to X is the primary one)
   mean performance     mean chrF++ over the 202 evaluated languages
-  performance equity   1-AUC on chrF++ (lower = more equitable); the Gini of per-language chrF++ is in the tables
+  performance equity   gap on chrF++ (lower = more equitable); the Gini of per-language chrF++ is in the tables
   mean cost            mean over languages of the realised cost of 1,000 sentences (USD), final attempts, incl. reasoning
   cost equity          Gini of the per-language cost (lower = more equitable), as in token-cost-equity; max/min in the tables
 """
@@ -36,7 +36,7 @@ def model_table(df: pd.DataFrame, direction: str) -> tuple[pd.DataFrame, pd.Data
     comp = _tokens(df, direction, "completion_tokens_per_sentence", perf)
     reas = _tokens(df, direction, "reasoning_tokens_per_sentence", perf)
     t = pd.DataFrame({
-        "mean_chrfpp": perf.mean(), "perf_gap_1_minus_auc": C.gap_auc(perf, scale=100), "perf_gini": perf.apply(C.gini),
+        "mean_chrfpp": perf.mean(), "perf_gap": C.mean_gap(perf, scale=100), "perf_gini": perf.apply(C.gini),
         "mean_cost_per_1k": cost.mean(), "cost_gini": cost.apply(C.gini), "cost_max_min": cost.apply(C.max_min_ratio),
         "cost_premium_over_cheapest": (cost / cost.min()).mean() - 1,
         "prompt_tokens_per_sentence": _tokens(df, direction, "prompt_tokens_per_sentence", perf).mean(),
@@ -105,10 +105,10 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
         K.save_table(t.sort_values("mean_chrfpp", ascending=False), out, f"interactions_by_model{sfx}")
         keep = t[~t.index.isin(fl)]                                      # correlations leave out models that recall
 
-        pairs = [("Are performance-equitable models worse performing?", "mean_chrfpp", "perf_gap_1_minus_auc"),
+        pairs = [("Are performance-equitable models worse performing?", "mean_chrfpp", "perf_gap"),
                  ("Are cost-equitable models more costly?", "mean_cost_per_1k", "cost_gini"),
                  ("Are performant models more costly?", "mean_cost_per_1k", "mean_chrfpp"),
-                 ("Do both kinds of equity go hand in hand?", "cost_gini", "perf_gap_1_minus_auc")]
+                 ("Do both kinds of equity go hand in hand?", "cost_gini", "perf_gap")]
         corr = _corr(keep, pairs)
         K.save_table(corr, out, f"interactions_correlations{sfx}", index=False)
         res[d] = {r.question: round(r.spearman, 2) for r in corr.itertuples()}
@@ -158,15 +158,15 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
                              "Each panel is one model: cost of 1,000 sentences against chrF++ for each of 202 languages, coloured by Joshi class; rho = Spearman", grid_data).name)
     # the four interaction scatters, both directions in one figure
     fl_x = K.flagged(df, "x-en")
-    pe = "performance gap, 1-AUC on chrF++ (lower = more equitable)"
+    pe = "gap on chrF++ (lower = more equitable)"
     ce = "cost equity, Gini of per-language cost (lower = more equitable)"
     cost_lab = "mean cost per 1,000 sentences (USD)"
     perf_lab = "mean chrF++ over 202 languages"
     for (x, y, name, what, xl, yl, logx) in (
-            ("mean_chrfpp", "perf_gap_1_minus_auc", "interaction_perf_vs_perf_equity", "Mean performance and the language gap", perf_lab, pe, False),
+            ("mean_chrfpp", "perf_gap", "interaction_perf_vs_perf_equity", "Mean performance and the language gap", perf_lab, pe, False),
             ("mean_cost_per_1k", "cost_gini", "interaction_cost_vs_cost_equity", "Mean cost and cost equity", cost_lab, ce, True),
             ("mean_cost_per_1k", "mean_chrfpp", "interaction_perf_vs_cost", "Mean cost and mean performance", cost_lab, perf_lab, True),
-            ("cost_gini", "perf_gap_1_minus_auc", "interaction_perf_equity_vs_cost_equity", "Cost equity and the language gap", ce, pe, False)):
+            ("cost_gini", "perf_gap", "interaction_perf_equity_vs_cost_equity", "Cost equity and the language gap", ce, pe, False)):
         fig, ax = P.new_axes((cs.DOUBLE, 4.0))
         data = P.scatter_directions(ax, frames, x, y, flagged=fl_x, logx=logx, cost_x=logx, fit=True)
         ax.set_xlabel(xl)

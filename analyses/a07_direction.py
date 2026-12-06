@@ -39,7 +39,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     t["rank_x_en"] = t.chrfpp_x_en.rank(ascending=False).astype(int)
     p_enx = K.flores(df, K.PASS_METRIC, "en-x")[models]
     p_xen = K.flores(df, K.PASS_METRIC, "x-en")[models]
-    t["one_minus_auc2_en_x"], t["one_minus_auc2_x_en"] = C.gap_auc(p_enx), C.gap_auc(p_xen)
+    t["pass_rate_gap_en_x"], t["pass_rate_gap_x_en"] = C.mean_gap(p_enx), C.mean_gap(p_xen)
     t["avg_pass_en_x_pct"], t["avg_pass_x_en_pct"] = p_enx.mean() * 100, p_xen.mean() * 100
     t["reproduces_references"] = t.index.isin(fl)
     t["en_x_from_reroute"] = t.index.isin(rerouted)
@@ -87,12 +87,12 @@ def run(df: pd.DataFrame, out: Path) -> dict:
                          f"{n_better} of {len(t)} models translate better into English than out of it; the difference ranges from {t.gap_into_minus_out.min():+.1f} to {t.gap_into_minus_out.max():+.1f} chrF++ points",
                          "Mean chrF++ over the same 202 languages, English to X (circle) and X to English (triangle), FLORES-200"
                          + ("; hatched triangles reproduce the English reference (recall, not translation)" if fl else ""), "direction_by_model"))
-    # 2. equity in the two directions (1-AUC2; lower is more even)
+    # 2. equity in the two directions (pass-rate gap; lower is more even)
     kk = t[~t.index.isin(fl)]
-    figs.append(dumbbell("one_minus_auc2_en_x", "one_minus_auc2_x_en", "one_minus_auc2_x_en",
-                         "1-AUC2 over 202 languages (lower = more even)",
-                         f"Into English the pass-rate gap is smaller for {int((kk.one_minus_auc2_x_en < kk.one_minus_auc2_en_x).sum())} of {len(kk)} models that do not reproduce the references",
-                         f"1-AUC2 on pass rates (pass = sentence chrF++ > {K.PASS_THRESHOLD}), English to X (circle) and X to English (triangle), FLORES-200", "direction_equity"))
+    figs.append(dumbbell("pass_rate_gap_en_x", "pass_rate_gap_x_en", "pass_rate_gap_x_en",
+                         "pass-rate gap over 202 languages (lower = more even)",
+                         f"Into English the pass-rate gap is smaller for {int((kk.pass_rate_gap_x_en < kk.pass_rate_gap_en_x).sum())} of {len(kk)} models that do not reproduce the references",
+                         f"Pass-rate gap (pass = sentence chrF++ > {K.PASS_THRESHOLD}), English to X (circle) and X to English (triangle), FLORES-200", "direction_equity"))
 
     # 3. pooled cumulative curves over the models that do not reproduce the references
     keep = [m for m in models if m not in fl]

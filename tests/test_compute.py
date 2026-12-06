@@ -27,8 +27,8 @@ def _wide():
     return pd.DataFrame({"a": [100.0, 50.0, 0.0], "b": [60.0, 60.0, 60.0]}, index=["l1", "l2", "l3"])
 
 
-def test_gap_auc_is_best_minus_mean_over_scale():
-    g = C.gap_auc(_wide(), scale=100)
+def test_mean_gap_is_best_minus_mean_over_scale():
+    g = C.mean_gap(_wide(), scale=100)
     assert g["a"] == pytest.approx((100 - 50) / 100)             # best 100, mean 50
     assert g["b"] == pytest.approx(0.0)                          # perfectly even model
     assert C.gap_by_language(_wide()).loc["l3", "a"] == 100
@@ -41,7 +41,7 @@ def test_cumulative_gap_and_mean():
     assert cm["a"].tolist() == pytest.approx([100.0, 75.0, 50.0])
     cg = C.cumulative_gap(w, order, scale=100)
     assert cg["a"].tolist() == pytest.approx([0.0, 0.25, 0.5])   # starts at 0, ends at the full-set gap
-    assert cg["a"].iloc[-1] == pytest.approx(C.gap_auc(w, 100)["a"])
+    assert cg["a"].iloc[-1] == pytest.approx(C.mean_gap(w, 100)["a"])
     with pytest.raises(KeyError):
         C.cumulative_mean(w, ["l1", "zzz"])
 

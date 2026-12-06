@@ -1,4 +1,4 @@
-model,avg_pass_pct,one_minus_auc2,best_lang_pass,n_langs_pass_zero,reproduces_references,on_frontier
+model,avg_pass_pct,pass_rate_gap,best_lang_pass,n_langs_pass_zero,reproduces_references,on_frontier
 cohere/command-a-plus,8.61881,0.50381,59.0,105,False,True
 anthropic/claude-fable-5.2,26.59901,0.60401,87.0,27,False,True
 qwen/qwen3.8-max-prime,20.96535,0.61035,82.0,42,False,False

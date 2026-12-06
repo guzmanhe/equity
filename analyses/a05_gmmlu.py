@@ -26,7 +26,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
 
     t = pd.DataFrame({
         "accuracy": acc.mean(), "accuracy_non_english": acc.loc[non_en].mean(), "english": acc.loc["en"],
-        "worst_lang": acc.idxmin(), "worst_acc": acc.min(), "one_minus_auc": C.gap_auc(acc),
+        "worst_lang": acc.idxmin(), "worst_acc": acc.min(), "gap": C.mean_gap(acc),
         "cs_minus_ca": (cs - ca).mean(), "unparseable_rate": unp.mean(),
         "flores_chrfpp_same_langs": chrf_g.loc[non_en].mean(),
         "rank_corr_acc_vs_chrfpp_across_langs": pd.Series({m: C.spearman(acc.loc[non_en, m], chrf_g.loc[non_en, m]) for m in acc.columns}),

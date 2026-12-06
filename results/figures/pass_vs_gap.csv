@@ -1,4 +1,4 @@
-model,direction,avg_pass_pct,one_minus_auc2,on_frontier,reproduces_reference
+model,direction,avg_pass_pct,pass_rate_gap,on_frontier,reproduces_reference
 cohere/command-a-plus,en-x,8.618811881188122,0.5038118811881187,False,False
 anthropic/claude-fable-5.2,en-x,26.599009900990122,0.6040099009900988,False,False
 qwen/qwen3.8-max-prime,en-x,20.965346534653463,0.6103465346534653,False,False

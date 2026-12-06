@@ -1,4 +1,4 @@
-model,direction,mean_chrfpp,one_minus_auc,on_frontier,reproduces_reference
+model,direction,mean_chrfpp,gap,on_frontier,reproduces_reference
 openai/gpt-6-astra,en-x,46.29952085643564,0.24191103143564355,True,False
 anthropic/claude-fable-5.2,en-x,48.69874742574262,0.2681794057425739,True,False
 deepseek/deepseek-v4-pro-0813,en-x,44.73720282673265,0.2743036617326735,False,False

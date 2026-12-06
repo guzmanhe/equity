@@ -1,4 +1,4 @@
-model,direction,token_max_min,one_minus_auc2,on_frontier,reproduces_reference
+model,direction,token_max_min,pass_rate_gap,on_frontier,reproduces_reference
 google/gemini-4-carbon,en-x,5.393688659646107,0.6215346534653465,False,False
 google/gemini-4-argon,en-x,5.393688659646107,0.6266336633663369,False,False
 moonshotai/kimi-k3.1-pro,en-x,11.339230602043035,0.6451980198019803,False,False

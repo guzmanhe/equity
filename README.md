@@ -68,9 +68,9 @@ Frames are `wide`: one row per language, one column per model (or tokenizer). Ev
 
 | function | what it computes |
 |---|---|
-| `gap_auc(wide, scale)` | 1-AUC: mean over languages of (best language minus the language) / scale |
+| `mean_gap(wide, scale)` | gap: mean over languages of (best language minus the language) / scale |
 | `gap_by_language(wide)` | the per-language distances behind it |
-| `cumulative_gap(wide, order, scale)` | the same gap on the first N languages (1-AUC2 when applied to pass rates) |
+| `cumulative_gap(wide, order, scale)` | the same gap on the first N languages (pass-rate gap when applied to pass rates) |
 | `cumulative_mean(wide, order)` | mean score over the first N languages |
 | `cumulative_stat(wide, order, fn)` | any statistic (for example `gini`) on the first N languages |
 | `gini`, `max_min_ratio` | Gini coefficient (same formula as token-cost-equity) and max/min ratio |
@@ -81,7 +81,7 @@ Frames are `wide`: one row per language, one column per model (or tokenizer). Ev
 from equitylib import io, compute as C
 df = io.load("data/equity_dataset.csv.gz")
 pass60 = io.full_models(io.wide(df, "flores", "pass_rate_60", "en-x"))
-C.gap_auc(pass60)                                           # 1-AUC2 per model
+C.mean_gap(pass60)                                           # pass-rate gap per model
 C.cumulative_gap(pass60, C.language_order(pass60.index, io.languages(df)).lang)
 ```
 
@@ -107,7 +107,7 @@ The full schema is in the docstring of `equitylib/build.py`.
 ## Compatibility with token-cost-equity
 
 - **Same maths, tested.** `tests/test_upstream_compat.py` checks that `cumulative_stat(..., gini)` and `(..., max_min_ratio)` reproduce the repository's published `gini_flores200.csv` and `ratio_flores200.csv` (N = 2 to 203, English included, `cc_spk_rank` order). A committed sample runs always; with the raw data downloaded it runs on all 60 tokenizers (maximum difference 1e-15).
-- **Same schema.** `results/long/gini_flores200.csv` and `ratio_flores200.csv` have the upstream columns (`model, N, gini` / `max_min_ratio`) and match its values; our other curves use the same shape (`model, N, avg_pass_pct`, `auc2`, ...), and per-language tables use `iso_script`.
+- **Same schema.** `results/long/gini_flores200.csv` and `ratio_flores200.csv` have the upstream columns (`model, N, gini` / `max_min_ratio`) and match its values; our other curves use the same shape (`model, N, avg_pass_pct`, `pass_gap`, ...), and per-language tables use `iso_script`.
 - **English.** The token curves use all 203 languages with English first (as upstream; disable with `python run_all.py --exclude-english-tokens`). Comparisons with model performance use the 202 evaluated languages, since English is not a target in the English-to-X run; the token Gini over both sets is in `results/tables/tokenization_vs_performance.csv` (`token_gini` for 202, `token_gini_203`).
 - **Model names.** `data/model_aliases.csv` maps each evaluated model to the tokenizer entry in token-cost-equity (`exact` = same model id, `proxy` = a related model) and to its Bouquet name. When token-cost-equity adds a tokenizer for a model, change its row to `exact` and rebuild.
 - **Pinned upstream.** `equitylib/pins.py` pins the commit or revision of all three sources and the SHA-256 of every downloaded file, and the dataset records them (`provenance` rows). The fgeval dataset's own `SHA256SUMS` for `sotm-2026-12` is currently stale (it lists the old `resource_cliff.csv`), so verification uses the repo's pins and only warns about upstream's list.
@@ -117,28 +117,28 @@ The full schema is in the docstring of `equitylib/build.py`.
 
 | module | produces |
 |---|---|
-| `a01_chrf_gap` | 1-AUC on chrF++, gap vs cost, gap vs quality (both directions) |
+| `a01_chrf_gap` | gap on chrF++, gap vs cost, gap vs quality (both directions) |
 | `a02_pass_at_1` | pass@1 distributions across languages, threshold sensitivity (both directions) |
-| `a03_cumulative` | average pass% and 1-AUC2 as languages are added; pass% vs 1-AUC2 (both directions) |
+| `a03_cumulative` | average pass% and pass-rate gap as languages are added; pass% vs pass-rate gap (both directions) |
 | `a04_tokenization` | token Gini / max-min vs performance equity; cumulative token Gini and ratio (upstream schema) |
 | `a05_gmmlu` | Global-MMLU accuracy by model and language, curve, link to translation |
 | `a06_bouquet` | Bouquet by direction, metric agreement, cumulative pass% with a combined language order, cross-check against FLORES |
 | `a08_interactions` | how mean performance, performance equity, cost and cost equity interact (four scatter plots per direction), and cost vs performance per language for one representative model and for every model |
-| `a07_direction` | into vs out of English per model: mean chrF++ and 1-AUC2 in both directions, pooled cumulative curves, gap by Joshi class |
+| `a07_direction` | into vs out of English per model: mean chrF++ and pass-rate gap in both directions, pooled cumulative curves, gap by Joshi class |
 
 ## Figure style
 
-Figures follow the [State of Multilinguality figure style guide](https://github.com/ms0017/clear_figure_style_guide), vendored as `equitylib/clear_style.py` (commit `eedb704`; that repository has no licence file, so check with its owner before redistributing). Grey is the default for every mark; only four recurring models are coloured (the guide's `MODEL_COLOURS`) and labelled directly. Each figure has a headline (the finding, no model names) and a subtitle above it, lower-case axis labels with units, and is written as `.pdf`, `.svg`, `.png` (300 dpi) and `.csv` with the plotted numbers. The guide's font is Segoe UI; without it matplotlib falls back to Inter or DejaVu Sans and `clear_style` warns, so final report figures should be re-rendered on a machine that has it. Circle = English to X, triangle = X to English; hatched hollow marker = reproduces the English reference (see below).
+Figures follow the [State of Multilinguality figure style guide](https://github.com/ms0017/clear_figure_style_guide), vendored as `equitylib/clear_style.py` (commit `eedb704`; that repository has no licence file, so check with its owner before redistributing). Grey is the default for every mark; six recurring models are coloured and labelled directly (the guide's four in `MODEL_COLOURS`, plus gpt-6-astra in the guide's yellow and muse-wonder in a purple added in `equitylib/plots.py`). Each figure has a headline (the finding, no model names) and a subtitle above it, lower-case axis labels with units, and is written as `.pdf`, `.svg`, `.png` (300 dpi) and `.csv` with the plotted numbers. The guide's font is Segoe UI; without it matplotlib falls back to Inter or DejaVu Sans and `clear_style` warns, so final report figures should be re-rendered on a machine that has it. Circle = English to X, triangle = X to English; hatched hollow marker = reproduces the English reference (see below).
 
 ## Definitions and caveats
 
-- **Cost** (in `a08_interactions`) is the billed cost of the final attempt of each sentence, so it includes reasoning tokens; for models that reason a lot (about 90% of the output for `grok-4.7` and the Qwen models) per-language cost reflects reasoning length as much as tokenization. **Cost equity** is the Gini of the per-language cost (as in token-cost-equity); performance equity is 1-AUC on chrF++. The representative model for the per-language figure is chosen to be strong, not to reproduce the references and to use almost no reasoning tokens (it is `gemini-4-carbon`); change it with `analyses.a08_interactions.run(df, out, model=...)`.
+- **Cost** (in `a08_interactions`) is the billed cost of the final attempt of each sentence, so it includes reasoning tokens; for models that reason a lot (about 90% of the output for `grok-4.7` and the Qwen models) per-language cost reflects reasoning length as much as tokenization. **Cost equity** is the Gini of the per-language cost (as in token-cost-equity); performance equity is the gap on chrF++. The representative model for the per-language figure is chosen to be strong, not to reproduce the references and to use almost no reasoning tokens (it is `gemini-4-carbon`); change it with `analyses.a08_interactions.run(df, out, model=...)`.
 
 - **pass**: sentence-level chrF++ above **60** (the data is on a 0 to 100 scale; this is 0.6 on a 0 to 1 scale), first sample only. The threshold is one constant, `PASS_THRESHOLD` in `analyses/_common.py`; the dataset has pass rates at 30, 40, 50 and 60 and `a02_pass_at_1` reports how little the model ranking changes with it.
 - **Language set**: the 202 evaluated target languages that have a resource rank. English is not a target in the English-to-X run, and `ajp_Arab` has no rank in token-cost-equity.
 - **Both directions are analysed** (English to X; X to English, files with an `_xen` suffix). `claude-fable-5.2` and `claude-opus-5.5` reproduce English FLORES references verbatim in their X to English output (28.9% and 7.7% of sentences, against 2.3% or less for the others), so their X to English scores reflect recall: they are marked with a hatched marker (and a dagger in labels) and left out of frontiers and pooled curves. A model is flagged when more than 5% of its outputs equal the reference.
 - For the two models that changed provider between the runs (`deepseek-v4-pro-0813`, `gemini-4-argon`), the direction comparison uses the English-to-X re-run on the new provider, so both directions use the same provider.
-- **1-AUC and 1-AUC2 measure unevenness, not quality.** They use each model's own best language as the reference, so a model with a weak best language looks even, and they nearly mirror the average when the best language is near a ceiling. Report them with the level.
+- **The gap and the pass-rate gap measure unevenness, not quality.** They use each model's own best language as the reference, so a model with a weak best language looks even, and they nearly mirror the average when the best language is near a ceiling. Report them with the level.
 - Five models use a related model's tokenizer as a stand-in (`proxy`); the exact-match subset is the safer comparison.
 - FLORES has 100 sentences per language and Bouquet one, so single-language numbers are noisy.
 - Cost counts all attempts including retries.
