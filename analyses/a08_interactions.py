@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 
 from equitylib import compute as C
-from equitylib import io, palette as PAL, plots as P
+from equitylib import clear_style as cs
+from equitylib import io, plots as P
 from analyses import _common as K
 
 
@@ -51,13 +52,13 @@ def _corr(t: pd.DataFrame, pairs: list[tuple[str, str, str]]) -> pd.DataFrame:
 
 
 def _joshi_colors(joshi: pd.Series) -> list[str]:
-    return [PAL.JOSHI_COLORS.get(int(j), PAL.JOSHI_UNKNOWN) if pd.notna(j) else PAL.JOSHI_UNKNOWN for j in joshi]
+    return [cs.JOSHI_RAMP.get(str(int(j)), cs.JOSHI_RAMP['unknown']) if pd.notna(j) else cs.JOSHI_RAMP['unknown'] for j in joshi]
 
 
-def language_scatter(ax, perf: pd.Series, cost: pd.Series, info: pd.DataFrame, label_n: int = 5, size: float = 26):
+def language_scatter(ax, perf: pd.Series, cost: pd.Series, info: pd.DataFrame, label_n: int = 5, size: float = 14):
     """One point per language: realised cost of 1,000 sentences (x) against chrF++ (y), coloured by Joshi class."""
     j = info.reindex(perf.index)
-    ax.scatter(cost, perf, s=size, c=_joshi_colors(j.joshi_class), edgecolor="#333333", linewidth=0.3, zorder=3)
+    ax.scatter(cost, perf, s=size, c=_joshi_colors(j.joshi_class), edgecolor="white", linewidth=0.3, zorder=3)
     ax.set_xscale("log")
     pick = list(cost.sort_values(ascending=False).head(label_n).index) + list(perf.sort_values().head(label_n).index)
     pick = list(dict.fromkeys(pick))
@@ -66,9 +67,16 @@ def language_scatter(ax, perf: pd.Series, cost: pd.Series, info: pd.DataFrame, l
     lab = {l: (names[l].replace(" script", "") if dup[l] else names[l].split(" (")[0]) for l in pick}
     ax.margins(0.08)
     if label_n:
-        P.label_points(ax, cost[pick].to_numpy(), perf[pick].to_numpy(), [lab[l] for l in pick], size=7.5)
+        ax.figure.canvas.draw()
+        cs.repel(ax, cost[pick].to_numpy(), perf[pick].to_numpy(), [lab[l] for l in pick], [cs.INK2] * len(pick), fontsize=5.6)
     P.cost_axis(ax)
     return C.spearman(cost, perf)
+
+
+def joshi_handles():
+    return [plt.Line2D([], [], marker="o", ls="", color=cs.JOSHI_RAMP[str(c)], ms=4.5,
+                       label=f"class {c}" + (" (least resourced)" if c == 0 else " (most)" if c == 5 else "")) for c in range(6)] \
+        + [plt.Line2D([], [], marker="o", ls="", color=cs.JOSHI_RAMP["unknown"], ms=4.5, label="unknown")]
 
 
 def choose_representative(tabs: dict, flagged: dict) -> str:
@@ -115,65 +123,59 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
         res[d]["median_language_level_rho_cost_vs_chrfpp"] = round(float(lang_rho[~lang_rho.index.isin(fl)].median()), 2)
 
         rep = representative
-        fig, ax = P.new_axes((9.5, 7.0))
+        fig, ax = P.new_axes((cs.SINGLE * 1.6, 3.6))
         rho = language_scatter(ax, perf[rep], cost[rep], info)
         res[d]["rho_cost_vs_chrfpp_representative"] = round(rho, 2)
         pooled = pd.concat([perf[rep], cost[rep]], axis=1, keys=["chrfpp", "cost"]).join(info.joshi_class)
         K.save_table(pooled.assign(name=info.name.reindex(pooled.index)), out, f"languages_cost_vs_performance_{P.short(rep)}{sfx}")
-        ax.set_xlabel(f"Cost of 1,000 sentences in the language (USD, log scale), {lab}")
+        ax.set_xlabel(f"cost of 1,000 sentences in the language (USD), {lab}")
         ax.set_ylabel(f"chrF++ in the language, {lab}")
-        ax.set_title(f"Cost vs performance per language: {P.short(rep, fl)}")
-        ax.text(0.99, 0.98, f"Spearman rho = {rho:.2f} across {len(perf)} languages\n"
-                            f"reasoning tokens = {t.loc[rep, 'reasoning_to_completion_tokens']:.0%} of completion tokens", transform=ax.transAxes,
-                ha="right", va="top", fontsize=8.5, color=P.MUTE)
-        handles = [plt.Line2D([], [], marker="o", ls="", color=PAL.JOSHI_COLORS[c], label=f"class {c}" + (" (least resourced)" if c == 0 else " (most)" if c == 5 else ""))
-                   for c in range(6)] + [plt.Line2D([], [], marker="o", ls="", color=PAL.JOSHI_UNKNOWN, label="unknown")]
-        ax.legend(handles=handles, title="Joshi class", loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
-        if rep in fl:
-            P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, f"languages_cost_vs_performance{sfx}")).name)
+        P.key_legend(ax, joshi_handles(), ncol=4, y=-0.2)
+        figs.append(P.finish(fig, K.fig_path(out, f"languages_cost_vs_performance{sfx}"),
+                             f"For a representative model, costlier languages score lower: rank correlation {rho:.2f} across {len(perf)} languages, {lab}",
+                             f"Realised cost of 1,000 sentences against chrF++ per language, coloured by Joshi resource class; one model whose reasoning tokens are "
+                             f"{t.loc[rep, 'reasoning_to_completion_tokens']:.0%} of its completion tokens", pooled.reset_index()).name)
 
         # the same for every model (small multiples)
         cols = 4
         rows_n = int(np.ceil(len(perf.columns) / cols))
-        fig, axes = plt.subplots(rows_n, cols, figsize=(14, 3.1 * rows_n), squeeze=False)
+        fig, axes = plt.subplots(rows_n, cols, figsize=(cs.DOUBLE, 1.45 * rows_n + 0.4), squeeze=False, sharex=True, sharey=True)
         for ax, m in zip(axes.ravel(), t.sort_values("mean_chrfpp", ascending=False).index):
-            ax.grid(axis="y", color=PAL.GRID_Y, lw=0.8, alpha=0.8)
-            r = language_scatter(ax, perf[m], cost[m], info, label_n=0, size=10)
-            ax.set_title(f"{P.short(m, fl)}  (rho {r:.2f})", fontsize=9)
-            ax.tick_params(labelsize=7)
+            r = language_scatter(ax, perf[m], cost[m], info, label_n=0, size=5)
+            ax.set_title(f"{P.short(m, fl)}  (rho {r:.2f})", fontsize=6.2, color=P.color_of(m) if P.is_spot(m) else cs.INK)
+            ax.tick_params(labelsize=5.2)
             ax.set_xticks([], minor=True)
         for ax in axes.ravel()[len(perf.columns):]:
             ax.axis("off")
-        fig.supxlabel(f"Cost of 1,000 sentences in the language (USD, log scale), {lab}", fontsize=9)
-        fig.supylabel(f"chrF++ in the language", fontsize=9)
-        fig.suptitle(f"Cost vs performance per language, every model: {lab}", x=0.01, ha="left", fontsize=12.5, fontweight="bold")
-        if fl:
-            P.dagger_note(fig)
-        fig.tight_layout(rect=(0, 0.02, 1, 0.97))
-        figs.append(P.save(fig, K.fig_path(out, f"languages_cost_vs_performance_grid{sfx}")).name)
+        fig.supxlabel(f"cost of 1,000 sentences in the language (USD), {lab}", fontsize=6.4, color=cs.INK2)
+        fig.supylabel("chrF++ in the language", fontsize=6.4, color=cs.INK2)
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
+        fig.legend(handles=joshi_handles(), loc="lower center", ncol=7, fontsize=5.6, handletextpad=0.3, columnspacing=1.2)
+        med = float(lang_rho[~lang_rho.index.isin(fl)].median())
+        grid_data = pd.concat({m: pd.DataFrame({"chrfpp": perf[m], "cost_per_1k": cost[m]}) for m in perf.columns}, names=["model", "language"]).reset_index()
+        figs.append(P.finish(fig, K.fig_path(out, f"languages_cost_vs_performance_grid{sfx}"),
+                             f"The median model's per-language rank correlation between cost and chrF++ is {med:.2f}, {lab}",
+                             "Each panel is one model: cost of 1,000 sentences against chrF++ for each of 202 languages, coloured by Joshi class; rho = Spearman", grid_data).name)
     # the four interaction scatters, both directions in one figure
     fl_x = K.flagged(df, "x-en")
-    pe = f"Performance equity: 1-AUC on chrF++ (lower = more equitable)"
-    ce = "Cost equity: Gini of per-language cost (lower = more equitable)"
-    cost_lab = "Mean cost per 1,000 sentences (USD, log scale)"
-    perf_lab = "Mean chrF++ across the 202 languages"
-    for (x, y, name, title, xl, yl, logx, q) in (
-            ("mean_chrfpp", "perf_gap_1_minus_auc", "interaction_perf_vs_perf_equity", "Mean performance vs performance equity", perf_lab, pe, False, 0),
-            ("mean_cost_per_1k", "cost_gini", "interaction_cost_vs_cost_equity", "Mean cost vs cost equity", cost_lab, ce, True, 1),
-            ("mean_cost_per_1k", "mean_chrfpp", "interaction_perf_vs_cost", "Mean performance vs mean cost", cost_lab, perf_lab, True, 2),
-            ("cost_gini", "perf_gap_1_minus_auc", "interaction_perf_equity_vs_cost_equity", "Performance equity vs cost equity", ce, pe, False, 3)):
-        fig, ax = P.new_axes((11, 6.4))
-        P.scatter_directions(ax, frames, x, y, flagged=fl_x, logx=logx, cost_x=logx, fit=True)
+    pe = "performance gap, 1-AUC on chrF++ (lower = more equitable)"
+    ce = "cost equity, Gini of per-language cost (lower = more equitable)"
+    cost_lab = "mean cost per 1,000 sentences (USD)"
+    perf_lab = "mean chrF++ over 202 languages"
+    for (x, y, name, what, xl, yl, logx) in (
+            ("mean_chrfpp", "perf_gap_1_minus_auc", "interaction_perf_vs_perf_equity", "Mean performance and the language gap", perf_lab, pe, False),
+            ("mean_cost_per_1k", "cost_gini", "interaction_cost_vs_cost_equity", "Mean cost and cost equity", cost_lab, ce, True),
+            ("mean_cost_per_1k", "mean_chrfpp", "interaction_perf_vs_cost", "Mean cost and mean performance", cost_lab, perf_lab, True),
+            ("cost_gini", "perf_gap_1_minus_auc", "interaction_perf_equity_vs_cost_equity", "Cost equity and the language gap", ce, pe, False)):
+        fig, ax = P.new_axes((cs.DOUBLE, 4.0))
+        data = P.scatter_directions(ax, frames, x, y, flagged=fl_x, logx=logx, cost_x=logx, fit=True)
         ax.set_xlabel(xl)
         ax.set_ylabel(yl)
-        ax.set_title(title + ", both directions", pad=22)
         rho = {d: C.spearman(keep_frames[d][x], keep_frames[d][y]) for d in K.DIRECTIONS}
-        ax.text(0.0, 1.015, "Spearman rho: " + " | ".join(f"{P.DIR_NAMES[d]} {r:.2f} (n={len(keep_frames[d])})" for d, r in rho.items())
-                + "; X to English leaves out models marked \u2020", transform=ax.transAxes, ha="left", va="bottom", fontsize=8.5, color=P.MUTE)
-        P.direction_legends(ax, frames["en-x"].model, fit=True)
-        P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, name)).name)
+        figs.append(P.finish(fig, K.fig_path(out, name),
+                             f"{what} have rank correlation {rho['en-x']:+.2f} out of English and {rho['x-en']:+.2f} into English",
+                             "Per model, both directions (circle = English to X, triangle = X to English), FLORES-200; Spearman correlation leaves out models that "
+                             f"reproduce the English reference (n = {len(keep_frames['en-x'])} and {len(keep_frames['x-en'])}); lines = linear fits", data).name)
     return {"figures": figs, **res}
 
 

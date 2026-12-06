@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import clear_style as cs
 from equitylib import export as X
 from equitylib import plots as P
 from analyses import _common as K
@@ -23,12 +24,16 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         K.save_table(s, out, f"pass_at_1_summary{sfx}")
         X.write_long(X.per_language_long(w, K.PASS_METRIC), out, f"pass_rate_by_language_flores200_{K.tag(d)}")
 
-        fig, ax = P.new_axes((9.5, 7.0))
-        P.strip_box(ax, w, order=s.index, flagged=fl, xlabel=f"Per-language pass@1 (share of sentences with chrF++ > {K.PASS_THRESHOLD})")
-        ax.set_title(f"pass@1 across languages, by model: {K.DIRECTION_LABEL[d]}")
-        if fl:
-            P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, f"pass_at_1_distribution{sfx}")).name)
+        fig, ax = P.new_axes((cs.DOUBLE, 4.4))
+        P.strip_box(ax, w, order=s.index, flagged=fl, xlabel=f"per-language pass@1 (share of sentences with chrF++ > {K.PASS_THRESHOLD})")
+        zero = int(w.drop(columns=list(fl), errors="ignore").eq(0).sum().max())
+        top = s[~s.index.isin(fl)]["median"]
+        figs.append(P.finish(fig, K.fig_path(out, f"pass_at_1_distribution{sfx}"),
+                             f"The median model passes {top.median():.0%} of sentences in the median language {K.DIRECTION_LABEL[d]}; "
+                             f"the best median is {top.max():.0%}",
+                             f"Per-language pass@1 for each model, FLORES-200 {K.DIRECTION_LABEL[d]} (pass = sentence chrF++ > {K.PASS_THRESHOLD}, "
+                             "first sample); dots = languages, box = middle half, bar = median" + ("; hatched models reproduce the English reference" if fl else ""),
+                             w.T.rename_axis("language").reset_index()).name)
 
         # sensitivity to the threshold: does the model ranking change?
         mean_by_t = pd.DataFrame({t: K.flores(df, f"pass_rate_{t}", d).mean() for t in THRESHOLDS})

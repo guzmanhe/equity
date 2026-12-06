@@ -83,3 +83,9 @@ def frontier(t: pd.DataFrame, x: str, y: str, excluded: set[str] | None = None, 
     out = np.zeros(len(t), bool)
     out[keep] = C.pareto_frontier(t[keep], x, y, **kw).to_numpy()
     return out
+
+
+def rho_excl(t: pd.DataFrame, x: str, y: str, excluded: set[str] | None = None) -> float:
+    """Spearman correlation across models, leaving out ``excluded`` models (those that reproduce the English references)."""
+    k = t[~t.index.isin(excluded or set())] if t.index.name == "model" else t
+    return C.spearman(k[x], k[y])

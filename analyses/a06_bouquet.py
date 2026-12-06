@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import clear_style as cs
 from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
@@ -48,11 +49,13 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         X.write_long(X.order_long(order), out, f"language_order_bouquet_{direction.replace('-', '')}")
         X.write_long(X.curve_long(curve, "avg_pass_pct"), out, f"avg_pass_bouquet_{direction.replace('-', '')}")
         K.save_table(curve.assign(language_added=order.lang.tolist()), out, f"bouquet_cumulative_{direction}")
-        fig, ax = P.new_axes((11, 6.2))
-        P.cumulative_lines(ax, curve, shade_until=10, vline=n_ranked, vline_label=" unranked languages, A to Z",
-                           ylabel=f"Share of the first N languages with chrF++ > {THRESH} (%)", xlabel="Number of languages (ranked first, then unranked A to Z)")
-        ax.set_title(f"Bouquet: pass% as languages are added, {label}")
-        figs.append(P.save(fig, K.fig_path(out, f"bouquet_cumulative_{direction.replace('-', '')}")).name)
+        fig, ax = P.new_axes((cs.DOUBLE, 3.8))
+        P.cumulative_lines(ax, curve, shade_until=10, vline=n_ranked, vline_label="unranked languages, A to Z",
+                           ylabel=f"share of the first N languages with chrF++ > {THRESH} (%)", xlabel="languages added (ranked first, then unranked A to Z)", percent=True)
+        figs.append(P.finish(fig, K.fig_path(out, f"bouquet_cumulative_{direction.replace('-', '')}"),
+                             f"{'Into' if direction == 'x-eng' else 'Out of'} English the median model passes {curve.iloc[-1].median():.0f}% of Bouquet's {len(order)} languages and {curve.loc[min(50, len(curve))].median():.0f}% of the first 50",
+                             f"Bouquet micro: share of the first N language pairs with chrF++ > {THRESH}, {label.lower()}; one sentence per pair, so read the aggregate, not single steps",
+                             curve.rename_axis("N").reset_index()).name)
         summary[direction] = {"languages": len(order), "ranked": n_ranked,
                               "exact": int((order.match_type == "exact").sum()), "near": int((order.match_type == "near").sum())}
 

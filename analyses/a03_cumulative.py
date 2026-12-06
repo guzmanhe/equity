@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import clear_style as cs
 from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
@@ -24,21 +25,23 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         X.write_long(X.curve_long(cum_gap, "auc2"), out, f"auc2_flores200_{K.tag(d)}")
         X.write_long(X.order_long(order), out, f"language_order_flores200_{K.tag(d)}")
 
-        fig, ax = P.new_axes((11, 6.2))
-        P.cumulative_lines(ax, cum_pass, ylabel=f"Average pass@1 over the first N languages (%; pass = chrF++ > {K.PASS_THRESHOLD})", flagged=fl, shade_until=10, percent=True,
-                           xlabel="Number of languages in the set (most resourced first)")
-        ax.set_title(f"Average pass% as languages are added, {lab}")
-        if fl:
-            P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, f"cumulative_pass{sfx}")).name)
+        keep_c = [m for m in w.columns if m not in fl]
+        n_lang[d] = len(langs)
+        fig, ax = P.new_axes((cs.DOUBLE, 3.8))
+        P.cumulative_lines(ax, cum_pass, ylabel=f"average pass@1 over the first N languages (%)", flagged=fl, shade_until=10, percent=True)
+        at10, atN = cum_pass.loc[50, keep_c].median(), cum_pass.iloc[-1][keep_c].median()
+        figs.append(P.finish(fig, K.fig_path(out, f"cumulative_pass{sfx}"),
+                             f"Adding lower-resourced languages cuts the median model's average pass rate from {at10:.0f}% at 50 languages to {atN:.0f}% at {len(langs)}, {lab}",
+                             f"Average pass@1 (pass = sentence chrF++ > {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}",
+                             cum_pass.rename_axis("N").reset_index()).name)
 
-        fig, ax = P.new_axes((11, 6.2))
-        P.cumulative_lines(ax, cum_gap, ylabel=f"1-AUC2: best language's pass rate minus the set's mean (pass = chrF++ > {K.PASS_THRESHOLD})", flagged=fl, shade_until=10,
-                           xlabel="Number of languages in the set (most resourced first)")
-        ax.set_title(f"1-AUC2 (pass-rate gap) as languages are added, {lab}")
-        if fl:
-            P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, f"cumulative_auc2{sfx}")).name)
+        fig, ax = P.new_axes((cs.DOUBLE, 3.8))
+        P.cumulative_lines(ax, cum_gap, ylabel="1-AUC2: best language's pass rate minus the set's mean", flagged=fl, shade_until=10)
+        g50, gN = cum_gap.loc[50, keep_c].median(), cum_gap.iloc[-1][keep_c].median()
+        figs.append(P.finish(fig, K.fig_path(out, f"cumulative_auc2{sfx}"),
+                             f"The pass-rate gap (1-AUC2) of the median model grows from {g50:.2f} at 50 languages to {gN:.2f} at {len(langs)}, {lab}",
+                             f"1-AUC2 on pass rates (pass = sentence chrF++ > {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}; lower = more even",
+                             cum_gap.rename_axis("N").reset_index()).name)
 
         final = pd.DataFrame({"avg_pass_pct": w.mean() * 100, "one_minus_auc2": C.gap_auc(w), "best_lang_pass": w.max() * 100,
                               "n_langs_pass_zero": (w == 0).sum()}).sort_values("one_minus_auc2")
@@ -47,16 +50,15 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         final.index.name = "model"
         K.save_table(final, out, f"pass_vs_auc2{sfx}")
         finals[d] = final.reset_index()
-        n_lang[d] = len(langs)
         rho[d] = round(C.spearman(final.one_minus_auc2, final.avg_pass_pct), 3)
-    fig, ax = P.new_axes((11, 6.4))
-    P.scatter_directions(ax, finals, "avg_pass_pct", "one_minus_auc2", flagged=K.flagged(df, "x-en"))
-    ax.set_xlabel(f"Average pass@1 across the 202 languages (%; pass = chrF++ > {K.PASS_THRESHOLD})")
+    fig, ax = P.new_axes((cs.DOUBLE, 4.0))
+    data = P.scatter_directions(ax, finals, "avg_pass_pct", "one_minus_auc2", flagged=K.flagged(df, "x-en"))
+    ax.set_xlabel("average pass@1 over 202 languages (%)")
     ax.set_ylabel("1-AUC2 (lower = more even)")
-    ax.set_title("Average pass@1 vs 1-AUC2, both directions")
-    P.direction_legends(ax, finals["en-x"].model)
-    P.dagger_note(fig)
-    figs.append(P.save(fig, K.fig_path(out, "pass_vs_auc2")).name)
+    figs.append(P.finish(fig, K.fig_path(out, "pass_vs_auc2"),
+                         f"Models that pass more sentences have smaller pass-rate gaps: rank correlation {rho['en-x']:+.2f} out of English, {rho['x-en']:+.2f} into English",
+                         f"Per model: average pass@1 against 1-AUC2 (pass = sentence chrF++ > {K.PASS_THRESHOLD}), FLORES-200, both directions; hatched = reproduces the English reference",
+                         data).name)
     return {"figures": figs, "n_languages": n_lang, "spearman_auc2_vs_avg_pass": rho}
 
 

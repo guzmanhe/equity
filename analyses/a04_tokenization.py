@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import clear_style as cs
 from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
@@ -48,26 +49,31 @@ def run(df: pd.DataFrame, out: Path, include_english: bool = True) -> dict:
                   "spearman_gini_vs_auc2_exact": round(corr.iloc[2].spearman_with_auc2, 3)}
 
     proxies = set(frames["en-x"].loc[frames["en-x"].match == "proxy", "model"])
-    for x, name, xl in (("token_gini", "tokenization_gini_vs_auc2", "Tokenization equity: Gini of per-language token counts (lower = more even)"),
-                        ("token_max_min", "tokenization_maxmin_vs_auc2", "Tokenization equity: max/min ratio of per-language token counts (lower = more even)")):
-        fig, ax = P.new_axes((11, 6.4))
-        P.scatter_directions(ax, frames, x, "one_minus_auc2", hollow=proxies, flagged=K.flagged(df, "x-en"), fit=True, connect="line", label_both=True)
+    for x, name, xl, what in (("token_gini", "tokenization_gini_vs_auc2", "tokenization Gini of per-language token counts (lower = more even)", "Gini"),
+                              ("token_max_min", "tokenization_maxmin_vs_auc2", "tokenization max/min ratio of per-language token counts (lower = more even)", "max/min ratio")):
+        fig, ax = P.new_axes((cs.DOUBLE, 4.0))
+        data = P.scatter_directions(ax, frames, x, "one_minus_auc2", hollow=proxies, flagged=K.flagged(df, "x-en"), fit=True, connect="line",
+                                    hollow_label="proxy tokenizer (related model)")
         ax.set_xlabel(xl)
-        ax.set_ylabel(f"Performance equity: 1-AUC2 (pass = chrF++ > {K.PASS_THRESHOLD}; lower = more even)")
-        ax.set_title("Tokenization equity vs performance equity, both directions")
-        P.direction_legends(ax, frames["en-x"].model, hollow_label="proxy tokenizer (related model)", fit=True)
-        P.dagger_note(fig)
-        figs.append(P.save(fig, K.fig_path(out, name)).name)
+        ax.set_ylabel(f"performance gap, 1-AUC2 (lower = more even)")
+        r = {d: K.rho_excl(frames[d].set_index("model"), x, "one_minus_auc2", K.flagged(df, d)) for d in K.DIRECTIONS}
+        figs.append(P.finish(fig, K.fig_path(out, name),
+                             f"Tokenization {what} and the pass-rate gap are rank-correlated at {r['en-x']:+.2f} out of English and {r['x-en']:+.2f} into English",
+                             f"Per model: tokenization equity of its tokenizer against 1-AUC2 on pass rates (pass = sentence chrF++ > {K.PASS_THRESHOLD}), FLORES-200, both directions; "
+                             "hollow = proxy tokenizer; hatched = reproduces the English reference (left out of the correlation)", data).name)
 
     # token-cost-equity style curve: Gini of token counts as languages are added (independent of direction)
     cg = C.cumulative_stat(all_tokens, langs_tok, C.gini)
     X.write_long(X.curve_long(cg, "gini"), out, "gini_flores200", digits=15)                 # same schema as token-cost-equity
     X.write_long(X.curve_long(C.cumulative_stat(all_tokens, langs_tok, C.max_min_ratio), "max_min_ratio"), out, "ratio_flores200", digits=15)
-    fig, ax = P.new_axes((11, 6.2))
-    P.cumulative_lines(ax, cg, ylabel=f"Gini of token counts over the first N languages ({len(langs_tok)} languages{', English first' if include_english else ''})",
-                       xlabel="Number of languages in the set (most resourced first)")
-    ax.set_title("Tokenization Gini as languages are added")
-    figs.append(P.save(fig, K.fig_path(out, "tokenization_gini_cumulative")).name)
+    fig, ax = P.new_axes((cs.DOUBLE, 3.8))
+    tm = io.tokenizer_map(df)
+    spot = {tm.loc[m, "tokenizer"]: c for m, c in P.HIGHLIGHT.items() if m in tm.index and tm.loc[m, "tokenizer"] in cg.columns}
+    P.cumulative_lines(ax, cg, ylabel="Gini of token counts over the first N languages", others_label="other tokenizers", spot=spot)
+    figs.append(P.finish(fig, K.fig_path(out, "tokenization_gini_cumulative"),
+                         f"Token-count inequality across tokenizers rises from a median Gini of {cg.loc[50].median():.2f} at 50 languages to {cg.iloc[-1].median():.2f} at {len(langs_tok)}",
+                         f"Gini of per-language token counts over the first N of {len(langs_tok)} FLORES-200 languages ranked by resource level{', English first' if include_english else ''} "
+                         "(same construction as token-cost-equity)", cg.rename_axis("N").reset_index()).name)
     return {"figures": figs, **res}
 
 

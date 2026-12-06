@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from equitylib import compute as C
+from equitylib import clear_style as sty
 from equitylib import export as X
 from equitylib import io, plots as P
 from analyses import _common as K
@@ -46,25 +47,30 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     acc_f.index = [fmap[l] for l in acc.index]                     # FLORES code as iso_script
     X.write_long(X.per_language_long(acc_f, "accuracy"), out, "accuracy_by_language_gmmlu")
     figs = []
-    fig, ax = P.new_axes((10.5, 6.0))
-    P.cumulative_lines(ax, cum, ylabel="Average accuracy over the first N languages (%)", xlabel="Number of languages (English first, then by resource rank)")
-    ax.set_title("Global-MMLU Lite accuracy as languages are added")
-    figs.append(P.save(fig, K.fig_path(out, "gmmlu_cumulative_accuracy")).name)
+    fig, ax = P.new_axes((sty.DOUBLE, 3.8))
+    P.cumulative_lines(ax, cum, ylabel="average accuracy over the first N languages (%)", xlabel="languages added (English first, then by resource rank)", percent=True)
+    figs.append(P.finish(fig, K.fig_path(out, "gmmlu_cumulative_accuracy"),
+                         f"Adding lower-resourced languages cuts the median model's average accuracy from {cum.iloc[0].median():.0f}% on English to {cum.iloc[-1].median():.0f}% over {len(order)} languages",
+                         "Global-MMLU Lite average accuracy over the first N languages, English first, then ranked by resource level",
+                         cum.rename_axis("N").reset_index()).name)
 
     mat = acc.loc[order, t.index].T * 100
     mat.columns = [str(info.loc[fmap[l], "name"]).split(" (")[0] for l in order]            # language names, in resource order
-    fig, ax = P.new_axes((13, 7.4))
-    P.heatmap(ax, mat, cmap="viridis", cbar_label="accuracy (%)", vmin=25)
-    ax.set_title("Global-MMLU Lite accuracy by model and language (languages in resource order)")
-    figs.append(P.save(fig, K.fig_path(out, "gmmlu_heatmap")).name)
+    fig, ax = P.new_axes((sty.DOUBLE, 4.4))
+    P.heatmap(ax, mat, cbar_label="accuracy (%)", vmin=25)
+    figs.append(P.finish(fig, K.fig_path(out, "gmmlu_heatmap"),
+                         f"Accuracy falls with resource level for most models: the median model scores {mat.iloc[:, 0].median():.0f}% on {mat.columns[0]} and {mat.iloc[:, -1].median():.0f}% on {mat.columns[-1]}",
+                         "Global-MMLU Lite accuracy (%) by model (rows, best first) and language (columns, most to least resourced)",
+                         mat.rename_axis("model").reset_index()).name)
 
     d = t.reset_index()
-    fig, ax = P.new_axes()
-    P.scatter_models(ax, d, "flores_chrfpp_same_langs", "accuracy_non_english", fit=True,
-                     xlabel="FLORES en->X mean chrF++ on the same languages", ylabel="Global-MMLU Lite accuracy (non-English, macro)")
-    ax.set_title("Knowledge vs translation, by model")
-    P.lab_legend(ax, d.model, loc="lower right")
-    figs.append(P.save(fig, K.fig_path(out, "gmmlu_vs_flores")).name)
+    fig, ax = P.new_axes((sty.SINGLE * 1.6, 3.4))
+    data = P.scatter_models(ax, d, "flores_chrfpp_same_langs", "accuracy_non_english", fit=True,
+                            xlabel="FLORES English to X mean chrF++ on the same languages", ylabel="Global-MMLU Lite accuracy, non-English (macro)")
+    rho_x = C.spearman(t.accuracy_non_english, t.flores_chrfpp_same_langs)
+    figs.append(P.finish(fig, K.fig_path(out, "gmmlu_vs_flores"),
+                         f"Models that translate better also answer better: rank correlation {rho_x:.2f} across models",
+                         "Per model: Global-MMLU Lite accuracy against FLORES-200 English-to-X mean chrF++, on the languages both cover; dotted = linear fit", data).name)
     return {"figures": figs, "cross_model_rank_corr_acc_vs_chrfpp": round(C.spearman(t.accuracy_non_english, t.flores_chrfpp_same_langs), 3),
             "median_within_model_rank_corr": round(t.rank_corr_acc_vs_chrfpp_across_langs.median(), 3),
             "worst_language_overall": lang_t.index[0]}

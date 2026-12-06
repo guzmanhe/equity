@@ -10,6 +10,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from equitylib import compute as C
+from equitylib import clear_style as cs
 from equitylib import io, plots as P
 from analyses import _common as K
 
@@ -48,60 +49,72 @@ def run(df: pd.DataFrame, out: Path) -> dict:
 
     figs = []
 
-    def dumbbell(col_out, col_in, order_by, xlabel, title, name):
-        order = t.sort_values(order_by).index
-        fig, ax = P.new_axes((10, 7.0))
+    def dumbbell(col_out, col_in, order_by, xlabel, headline, subtitle, name):
+        order = list(t.sort_values(order_by).index)
+        fig, ax = P.new_axes((cs.DOUBLE, 4.4))
         for i, m in enumerate(order):
             c = P.color_of(m)
-            ax.plot([t.loc[m, col_out], t.loc[m, col_in]], [i, i], color=c, lw=2.0, alpha=0.55, zorder=2)
-            ax.scatter(t.loc[m, col_out], i, s=70, marker=P.DIR_MARKERS["en-x"], color=c, edgecolor="#333333", linewidth=0.6, zorder=3)
-            ax.scatter(t.loc[m, col_in], i, s=80, marker=P.DIR_MARKERS["x-en"], color=c, edgecolor="#333333", linewidth=0.6, zorder=3)
+            spot = P.is_spot(m)
+            ax.plot([t.loc[m, col_out], t.loc[m, col_in]], [i, i], color=c, lw=1.4 if spot else 0.8, zorder=2)
+            ax.scatter(t.loc[m, col_out], i, s=22 if spot else 16, marker=P.DIR_MARKERS["en-x"], color=c, lw=0, zorder=3)
+            if m in fl:
+                ax.scatter(t.loc[m, col_in], i, s=34, marker=P.DIR_MARKERS["x-en"], facecolor="white", edgecolor=c if spot else P.INK2, hatch="//////", lw=0.9, zorder=4)
+            else:
+                ax.scatter(t.loc[m, col_in], i, s=22 if spot else 16, marker=P.DIR_MARKERS["x-en"], color=c, lw=0, zorder=3)
+            diff = t.loc[m, col_in] - t.loc[m, col_out]
+            ax.text(1.005, i, f"{diff:+.2f}" if abs(t.loc[m, col_in]) < 5 else f"{diff:+.1f}", transform=ax.get_yaxis_transform(), ha="left", va="center",
+                    fontsize=5.8, color=P.INK2)
         ax.set_yticks(range(len(order)))
         ax.set_yticklabels([P.short(m, fl) for m in order])
-        for i, m in enumerate(order):
-            ax.text(1.005, i, f"{t.loc[m, col_in] - t.loc[m, col_out]:+.2f}" if abs(t.loc[m, col_in]) < 5 else f"{t.loc[m, col_in] - t.loc[m, col_out]:+.1f}",
-                    transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=8.5, color=P.INK)
-        ax.text(1.005, len(order) - 0.45, "X to English\nminus English to X", transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=7.5, color=P.MUTE)
+        for lab, m in zip(ax.get_yticklabels(), order):
+            if P.is_spot(m):
+                lab.set_color(P.color_of(m)); lab.set_fontweight("semibold")
+        ax.tick_params(axis="y", length=0)
+        ax.text(1.005, len(order) - 0.4, "into minus out", transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=5.8, color=P.MUTED)
         ax.set_xlabel(xlabel)
-        ax.set_title(title)
         ax.grid(axis="y", visible=False)
         ax.margins(y=0.03)
-        ax.legend(handles=[plt.Line2D([], [], marker=P.DIR_MARKERS[d], ls="", color="#888888", markeredgecolor="#333333", label=P.DIR_NAMES[d])
-                           for d in ("en-x", "x-en")], loc="lower right", fontsize=9)
-        if fl:
-            P.dagger_note(fig)
-        return P.save(fig, K.fig_path(out, name)).name
+        P.key_legend(ax, [plt.Line2D([], [], marker=P.DIR_MARKERS[d], ls="", color=P.INK2, ms=4.5, label=P.DIR_NAMES[d]) for d in ("en-x", "x-en")]
+                     + [plt.Line2D([], [], marker="o", ls="", color=P.CONTEXT, ms=4.5, label="other models")]
+                     + ([plt.Line2D([], [], marker="^", ls="", markerfacecolor="white", markeredgecolor=P.INK2, ms=5, label="reproduces the English reference (hatched)")] if fl else []),
+                     y=-0.16)
+        data = t[[col_out, col_in]].rename_axis("model").reset_index()
+        return P.finish(fig, K.fig_path(out, name), headline, subtitle, data).name
 
+    n_better = int((t.gap_into_minus_out > 0).sum())
     # 1. mean chrF++ out of and into English (higher is better)
-    figs.append(dumbbell("chrfpp_en_x", "chrfpp_x_en", "chrfpp_x_en",
-                         "Mean chrF++ over the 202 languages",
-                         "Into vs out of English, by model", "direction_by_model"))
+    figs.append(dumbbell("chrfpp_en_x", "chrfpp_x_en", "chrfpp_x_en", "mean chrF++ over 202 languages",
+                         f"{n_better} of {len(t)} models translate better into English than out of it; the difference ranges from {t.gap_into_minus_out.min():+.1f} to {t.gap_into_minus_out.max():+.1f} chrF++ points",
+                         "Mean chrF++ over the same 202 languages, English to X (circle) and X to English (triangle), FLORES-200"
+                         + ("; hatched triangles reproduce the English reference (recall, not translation)" if fl else ""), "direction_by_model"))
     # 2. equity in the two directions (1-AUC2; lower is more even)
+    kk = t[~t.index.isin(fl)]
     figs.append(dumbbell("one_minus_auc2_en_x", "one_minus_auc2_x_en", "one_minus_auc2_x_en",
-                         f"1-AUC2 over the 202 languages (pass = chrF++ > {K.PASS_THRESHOLD}; lower = more even)",
-                         "Equity in the two directions, by model", "direction_equity"))
+                         "1-AUC2 over 202 languages (lower = more even)",
+                         f"Into English the pass-rate gap is smaller for {int((kk.one_minus_auc2_x_en < kk.one_minus_auc2_en_x).sum())} of {len(kk)} models that do not reproduce the references",
+                         f"1-AUC2 on pass rates (pass = sentence chrF++ > {K.PASS_THRESHOLD}), English to X (circle) and X to English (triangle), FLORES-200", "direction_equity"))
 
     # 3. pooled cumulative curves over the models that do not reproduce the references
     keep = [m for m in models if m not in fl]
     order_l = C.language_order(xen.index, info).lang.tolist()
-    cum = pd.DataFrame({"Into English (X to en)": xen[keep].mean(axis=1), "Out of English (en to X)": enx[keep].mean(axis=1)})
+    cum = pd.DataFrame({"Into English (X to English)": xen[keep].mean(axis=1), "Out of English (English to X)": enx[keep].mean(axis=1)})
     cum = C.cumulative_mean(cum, order_l)
     K.save_table(cum.assign(language_added=order_l), out, "direction_cumulative_pooled")
-    fig, ax = P.new_axes((10.5, 6.0))
-    for col, c, d_ in zip(cum.columns, (P.BLUE, P.BROWN), ("x-en", "en-x")):
-        ax.plot(cum.index, cum[col], color=c, lw=2.2, ls="-" if d_ == "en-x" else "--", marker=P.DIR_MARKERS[d_],
-                markevery=(10 if d_ == "en-x" else 0, 20), markersize=7, markerfacecolor=c)
-        ax.annotate(f"{col} {cum[col].iloc[-1]:.1f}", (cum.index.max(), cum[col].iloc[-1]), xytext=(6, 0), textcoords="offset points",
-                    va="center", fontsize=9, color=P.INK, annotation_clip=False)
-    ax.set_xlabel("Number of languages in the set (most resourced first)")
-    ax.set_ylabel("Mean chrF++ over the first N languages")
+    fig, ax = P.new_axes((cs.SINGLE * 1.6, 3.0))
+    for col, c, d_ in zip(cum.columns, (cs.CATEGORICAL[0], cs.CATEGORICAL[1]), ("x-en", "en-x")):
+        ax.plot(cum.index, cum[col], color=c, lw=1.6, marker=P.DIR_MARKERS[d_], markevery=(10 if d_ == "en-x" else 0, 20), markersize=3.5, markerfacecolor=c)
+    for (col, c), y in zip(zip(cum.columns, (cs.CATEGORICAL[0], cs.CATEGORICAL[1])), cs.spread([cum[x].iloc[-1] for x in cum.columns], gap=1.6)):
+        ax.text(cum.index.max() + 3, y, f"{col.split(' (')[0]} {cum[col].iloc[-1]:.1f}", va="center", fontsize=6.0, color=c, clip_on=False)
+    ax.set_xlabel("languages added (most resourced first)")
+    ax.set_ylabel("mean chrF++ over the first N languages")
     ax.set_xlim(1, len(order_l))
-    ax.axvspan(1, 10, color="#f2f2f2", zorder=0)
-    ax.text(10, ax.get_ylim()[0], " fewer than 10 languages: noisy", fontsize=7.5, color=P.MUTE, va="bottom", ha="left")
-    ax.set_title("Mean chrF++ as languages are added: into vs out of English")
-    fig.text(0.01, -0.02, f"Pooled over the {len(keep)} models that do not reproduce the English references; one curve per direction.",
-             fontsize=8.5, color=P.MUTE)
-    figs.append(P.save(fig, K.fig_path(out, "direction_cumulative_pooled")).name)
+    ax.grid(axis="x", visible=False)
+    ax.axvspan(1, 10, color=cs.ROWSHADE, zorder=0, lw=0)
+    ax.text(11, ax.get_ylim()[0], "fewer than 10 languages: noisy", fontsize=5.6, color=P.MUTED, va="bottom", ha="left")
+    figs.append(P.finish(fig, K.fig_path(out, "direction_cumulative_pooled"),
+                         f"Across all {len(order_l)} languages the pooled model averages {cum.iloc[-1, 0]:.1f} chrF++ into English and {cum.iloc[-1, 1]:.1f} out of English",
+                         f"Mean chrF++ over the first N languages, ranked by resource level, pooled over {len(keep)} models that do not reproduce the English references",
+                         cum.rename_axis("N").reset_index()).name)
 
     # 4. gap by Joshi class (pooled over the same models)
     gap_lang = (xen[keep].mean(axis=1) - enx[keep].mean(axis=1)).rename("gap")
