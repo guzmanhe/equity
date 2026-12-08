@@ -1,7 +1,6 @@
 model,direction,mean_cost_per_1k,cost_gini,on_frontier,reproduces_reference
 anthropic/claude-fable-5.2,en-x,4.698326732673267,0.1903154362042223,False,False
 anthropic/claude-opus-5.5,en-x,2.775282178217821,0.25882340547172444,False,False
-cohere/command-a-plus,en-x,0.5179059405940596,0.48108044647912807,False,False
 deepseek/deepseek-v4-pro-0813,en-x,0.16759405940594055,0.17952804910076892,False,False
 google/gemini-4-argon,en-x,0.7679504950495053,0.13110817740877012,False,False
 google/gemini-4-carbon,en-x,0.38858910891089077,0.13452045567637194,False,False
@@ -17,7 +16,6 @@ z-ai/glm-5.3,en-x,0.22320792079207924,0.25411340814705996,False,False
 z-ai/glm-5.3-prime,en-x,0.6016683168316831,0.259409614657542,False,False
 anthropic/claude-fable-5.2,x-en,3.210168316831685,0.15542907277986706,False,True
 anthropic/claude-opus-5.5,x-en,2.7077128712871272,0.2774604410590795,False,True
-cohere/command-a-plus,x-en,0.38973267326732647,0.36314345556954897,False,False
 deepseek/deepseek-v4-pro-0813,x-en,0.23415841584158414,0.09123500722165234,False,False
 google/gemini-4-argon,x-en,1.046049504950495,0.035022370965267724,False,False
 google/gemini-4-carbon,x-en,0.4004207920792081,0.0430685418792236,False,False

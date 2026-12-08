@@ -12,3 +12,4 @@ nbconvert>=7
 ipykernel>=6
 # tests (optional)
 pytest>=7
+tiktoken            # scripts/make_tokenization_example.py (report Figure 5.4)

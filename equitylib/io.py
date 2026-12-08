@@ -7,12 +7,19 @@ import pandas as pd
 
 from .build import DATASET_PATH
 
+# Models left out of every analysis. Command A+ writes its reasoning into the answer in about 38% of FLORES outputs
+# (reasoning was disabled in the request and no reasoning tokens are reported), so its scores and costs measure that
+# format failure rather than translation. Its tokenizer stays in the tokenizer comparison (``tokens`` rows).
+EXCLUDED_MODELS = frozenset({"cohere/command-a-plus"})
+
 _TEXT = ["source", "direction", "model", "lang", "src_lang", "tgt_lang", "metric", "label", "note"]
 
 
-def load(path: str | Path = DATASET_PATH) -> pd.DataFrame:
-    """Read ``equity_dataset.csv.gz`` (blank text fields become empty strings, not NaN)."""
+def load(path: str | Path = DATASET_PATH, exclude: frozenset[str] = EXCLUDED_MODELS) -> pd.DataFrame:
+    """Read ``equity_dataset.csv.gz`` (blank text fields become empty strings, not NaN), without the rows of the
+    models in ``exclude``."""
     df = pd.read_csv(path, keep_default_na=False, low_memory=False, dtype={c: str for c in _TEXT})
+    df = df[~df["model"].isin(exclude)].reset_index(drop=True)
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     df["n"] = pd.to_numeric(df["n"], errors="coerce")
     return df

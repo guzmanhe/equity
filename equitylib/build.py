@@ -17,10 +17,10 @@ Sources and their metrics
 -------------------------
 language        cc_spk_rank (label = name, note = ISO 639-3), joshi_class; one row per language
 language_map    Global-MMLU code -> FLORES code (``lang`` = GMMLU code, ``label`` = FLORES code)
-flores          chrfpp, spbleu, fail_rate, flagged_rate, chrfpp_clean_subset, pass_rate_{30,40,50,60}
+flores          chrfpp, spbleu, fail_rate, flagged_rate, chrfpp_clean_subset, pass_rate_{30,40,50,54,60}
                 per (model, language). Direction ``en-x`` (lang = target), ``x-en`` (lang = source language) and
                 ``en-x-reroute`` (the two models re-run on their new providers; scores only).
-                ``pass_rate_T`` = share of the language's first-sample sentences with sentence chrF++ > T
+                ``pass_rate_T`` = share of the language's first-sample sentences with sentence chrF++ >= T
 gmmlu           accuracy, acc_cs, acc_ca, unparseable_rate per (model, language)
 cost            usd_total (all attempts, retries included) and usd_per_1k_translations per model and direction
 reference_match exact_match_rate: share of a model's outputs identical to the English FLORES reference (label = Joshi
@@ -28,7 +28,7 @@ reference_match exact_match_rate: share of a model's outputs identical to the En
 tokens          token_count per (tokenizer, language) for the tokenizers used by the evaluated models
 tokenizer_map   evaluated model -> tokenizer (label), value 1 = same model id, 0 = related-model proxy; from data/model_aliases.csv
 model_alias     evaluated model -> Bouquet model name (label), where the model is in both benchmarks
-cost_lang       realised cost per sentence by model and language (usd_per_sentence for the final attempts, with retries,
+cost_lang       billed cost per sentence by model and language (usd_per_sentence for the final attempts, with retries,
                 and billed prompt / completion / reasoning tokens per sentence), direction en-x or x-en; for en-x the cost
                 of writing the language, for x-en the cost of reading it
 provenance      upstream revision each source was downloaded at (metric ``revision``, label = commit, note = repo)
@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 
 COLUMNS = ["source", "direction", "model", "lang", "src_lang", "tgt_lang", "metric", "value", "n", "label", "note"]
-THRESHOLDS = (30, 40, 50, 60)
+THRESHOLDS = (30, 40, 50, 54, 60)
 DATASET_PATH = Path("data/equity_dataset.csv.gz")
 
 # Global-MMLU Lite language -> FLORES-200 code (Arabic is Standard Arabic, Chinese is Simplified).
@@ -115,7 +115,7 @@ def flores_rows(mt: pd.DataFrame, feats: pd.DataFrame | None = None, direction: 
     f = feats[(feats.task == "flores") & (feats.repeat_idx == 0)]
     parts = []
     for t in THRESHOLDS:
-        g = (f.assign(p=f.sent_chrfpp > t).groupby(["model_id", "lang"])
+        g = (f.assign(p=f.sent_chrfpp >= t).groupby(["model_id", "lang"])
              .agg(value=("p", "mean"), n=("p", "size")).reset_index())
         parts.append(g.assign(metric=f"pass_rate_{t}"))
     return pd.concat([scores, _block("flores", pd.concat(parts, ignore_index=True), direction=direction)], ignore_index=True)
@@ -141,7 +141,7 @@ def reference_rows(ref: pd.DataFrame, direction: str) -> pd.DataFrame:
 
 
 def cost_language_rows(raw: Path) -> pd.DataFrame:
-    """Realised cost per sentence by model and language (aggregated from the run databases by
+    """Billed cost per sentence by model and language (aggregated from the run databases by
     :mod:`equitylib.storeagg`): ``usd_per_sentence`` (final attempts), ``usd_per_sentence_all_attempts`` (retries
     included) and billed tokens per sentence (prompt, completion, reasoning; the cost already includes reasoning tokens)."""
     parts = []

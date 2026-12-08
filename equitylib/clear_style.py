@@ -184,6 +184,9 @@ def _renderer(fig: Figure):
     return fig.canvas.get_renderer()  # type: ignore[attr-defined]  # Agg canvas
 
 
+SHOW_HEADLINE = False   # the report puts the finding in the caption; figures carry only the descriptive subtitle
+
+
 def frame(fig: Figure, headline: str, subtitle: str, source: str = "") -> None:
     """Draw the title block above the plot, aligned with the left edge of everything drawn so far.
 
@@ -201,17 +204,9 @@ def frame(fig: Figure, headline: str, subtitle: str, source: str = "") -> None:
     sub = textwrap.fill(subtitle, int(chars * 1.35))
     t = fig.text(x0, (box.y1 + 0.16) / h, sub, fontsize=7.8, color=INK2, ha="left", va="bottom", linespacing=1.3)
     sub_h = t.get_window_extent(_renderer(fig)).height / fig.dpi
-    fig.text(
-        x0,
-        (box.y1 + 0.16 + sub_h + 0.07) / h,
-        textwrap.fill(headline, chars),
-        fontsize=11.5,
-        fontweight="semibold",
-        color=INK,
-        ha="left",
-        va="bottom",
-        linespacing=1.2,
-    )
+    if SHOW_HEADLINE and headline:
+        fig.text(x0, (box.y1 + 0.16 + sub_h + 0.07) / h, textwrap.fill(headline, chars), fontsize=11.5,
+                 fontweight="semibold", color=INK, ha="left", va="bottom", linespacing=1.2)
     if source:
         fig.text(x0, (box.y0 - 0.14) / h, source, fontsize=6.4, color=MUTED, ha="left", va="top")
 

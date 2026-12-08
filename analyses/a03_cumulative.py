@@ -32,7 +32,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         at10, atN = cum_pass.loc[50, keep_c].median(), cum_pass.iloc[-1][keep_c].median()
         figs.append(P.finish(fig, K.fig_path(out, f"cumulative_pass{sfx}"),
                              f"Adding lower-resourced languages cuts the median model's average pass rate from {at10:.0f}% at 50 languages to {atN:.0f}% at {len(langs)}, {lab}",
-                             f"Average pass@1 (pass = sentence chrF++ > {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}",
+                             f"Average pass@1 (pass = sentence chrF++ ≥ {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}",
                              cum_pass.rename_axis("N").reset_index()).name)
 
         fig, ax = P.new_axes((cs.DOUBLE, 3.8))
@@ -40,7 +40,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
         g50, gN = cum_gap.loc[50, keep_c].median(), cum_gap.iloc[-1][keep_c].median()
         figs.append(P.finish(fig, K.fig_path(out, f"cumulative_pass_gap{sfx}"),
                              f"The pass-rate gap of the median model grows from {g50:.2f} at 50 languages to {gN:.2f} at {len(langs)}, {lab}",
-                             f"Pass-rate gap (pass = sentence chrF++ > {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}; lower = more even",
+                             f"Pass-rate gap (pass = sentence chrF++ ≥ {K.PASS_THRESHOLD}) over the first N languages, ranked by resource level, FLORES-200 {lab}; lower = more even",
                              cum_gap.rename_axis("N").reset_index()).name)
 
         final = pd.DataFrame({"avg_pass_pct": w.mean() * 100, "pass_rate_gap": C.mean_gap(w, anchor=K.ANCHOR), "best_lang_pass": w.max() * 100,
@@ -57,7 +57,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     ax.set_ylabel("pass-rate gap (lower = more even)")
     figs.append(P.finish(fig, K.fig_path(out, "pass_vs_gap"),
                          f"Models that pass more sentences have smaller pass-rate gaps: rank correlation {rho['en-x']:+.2f} out of English, {rho['x-en']:+.2f} into English",
-                         f"Per model: average pass@1 against pass-rate gap (pass = sentence chrF++ > {K.PASS_THRESHOLD}), FLORES-200, both directions; hatched = reproduces the English reference",
+                         f"Per model: average pass@1 against pass-rate gap (pass = sentence chrF++ ≥ {K.PASS_THRESHOLD}), FLORES-200, both directions; hatched = reproduces the English reference",
                          data).name)
     return {"figures": figs, "n_languages": n_lang, "spearman_pass_gap_vs_avg_pass": rho}
 

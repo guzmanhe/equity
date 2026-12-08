@@ -200,8 +200,9 @@ def cumulative_lines(ax, curve: pd.DataFrame, *, vline=None, vline_label=None, x
     ax.margins(x=0)
 
 
-def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True, flagged=None):
-    """Distribution over languages per model: dots (grey, coloured for highlighted models), box = middle half, bar = median."""
+def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True, flagged=None, show_mean=False):
+    """Distribution over languages per model: dots (grey, coloured for highlighted models), box = middle half, bar = median;
+    with ``show_mean`` also a white diamond at the mean, and the mean is printed next to the median on the right."""
     order = list(order) if order is not None else list(wide.median().sort_values(ascending=False).index)
     rng = np.random.default_rng(0)
     for i, m in enumerate(order):
@@ -212,7 +213,12 @@ def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True, fl
         q1, md, q3 = np.quantile(v, [0.25, 0.5, 0.75])
         ax.add_patch(plt.Rectangle((q1, y - 0.32), q3 - q1, 0.64, fill=False, ec=INK2, lw=0.6, zorder=3))
         ax.plot([md, md], [y - 0.32, y + 0.32], color=INK, lw=1.4, zorder=4)
-        ax.text(1.0, y, f"{md:.0%}" if percent else f"{md:.2f}", transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=5.8, color=INK2)
+        fmt = (lambda x: f"{x:.0%}") if percent else (lambda x: f"{x:.2f}")
+        ax.text(1.0, y, fmt(md), transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=5.8, color=INK2)
+        if show_mean:
+            mn = float(np.mean(v))
+            ax.scatter([mn], [y], marker="D", s=16, facecolor="white", edgecolor=INK, linewidths=0.8, zorder=5)
+            ax.text(1.055, y, fmt(mn), transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=5.8, color=INK2)
     ax.set_yticks(range(len(order)))
     ax.set_yticklabels([short(m, flagged) for m in order[::-1]])
     ax.tick_params(axis="y", length=0)
@@ -225,6 +231,8 @@ def strip_box(ax, wide: pd.DataFrame, *, order=None, xlabel="", percent=True, fl
         ax.xaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
     ax.set_xlim(-0.02, 1.02)
     ax.text(1.0, len(order) - 0.45, "median", transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=5.8, color=MUTED)
+    if show_mean:
+        ax.text(1.055, len(order) - 0.45, "mean", transform=ax.get_yaxis_transform(), ha="left", va="bottom", fontsize=5.8, color=MUTED)
 
 
 def heatmap(ax, mat: pd.DataFrame, *, vmin=None, vmax=None, cbar_label="", annotate=True, fmt="{:.0f}"):

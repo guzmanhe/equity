@@ -3,7 +3,7 @@
 Definitions (all per direction; English to X is the primary one)
   mean performance     mean pass@1 (%) over the 202 evaluated languages (pass = sentence chrF++ above the threshold)
   performance equity   pass-rate gap to French (lower = more equitable); the Gini of per-language pass@1 is in the tables
-  mean cost            mean over languages of the realised cost of 1,000 sentences (USD), final attempts, incl. reasoning
+  mean cost            mean over languages of the billed cost of 1,000 sentences (USD), final attempts, incl. reasoning
   cost equity          Gini of the per-language cost (lower = more equitable), as in token-cost-equity; max/min in the tables
 """
 from pathlib import Path
@@ -56,7 +56,7 @@ def _joshi_colors(joshi: pd.Series) -> list[str]:
 
 
 def language_scatter(ax, perf: pd.Series, cost: pd.Series, info: pd.DataFrame, label_n: int = 5, size: float = 14, relative: bool = False):
-    """One point per language: realised cost of 1,000 sentences (x) against pass@1 (y), coloured by Joshi class. With
+    """One point per language: billed cost of 1,000 sentences (x) against pass@1 (y), coloured by Joshi class. With
     ``relative``, cost is shown as a multiple of the model's cheapest language (as the tokenizer max/min ratio is)."""
     j = info.reindex(perf.index)
     if relative:
@@ -139,12 +139,12 @@ def run(df: pd.DataFrame, out: Path, model: str | None = None) -> dict:
         res[d]["rho_cost_vs_pass_representative"] = round(rho, 2)
         pooled = pd.concat([perf[rep], cost[rep], cost[rep] / cost[rep].min()], axis=1, keys=["pass_pct", "cost", "cost_vs_cheapest_language"]).join(info.joshi_class)
         K.save_table(pooled.assign(name=info.name.reindex(pooled.index)), out, f"languages_cost_vs_performance_{P.short(rep)}{sfx}")
-        ax.set_xlabel(f"cost relative to the model's cheapest language (log scale), {lab}")
+        ax.set_xlabel(f"billed cost relative to the model's cheapest language (log scale), {lab}")
         ax.set_ylabel(f"pass rate in the language (%), {lab}")
         P.key_legend(ax, joshi_handles(), ncol=4, y=-0.2)
         figs.append(P.finish(fig, K.fig_path(out, f"languages_cost_vs_performance{sfx}"),
                              f"For a representative model, costlier languages pass less: rank correlation {rho:.2f} across {len(perf)} languages, {lab}",
-                             f"Realised cost per sentence, as a multiple of the cheapest language, against pass rate (sentence chrF++ > {K.PASS_THRESHOLD}) per language, coloured by Joshi resource class; one model whose reasoning tokens are "
+                             f"Billed cost per sentence, as a multiple of the cheapest language, against pass rate (sentence chrF++ ≥ {K.PASS_THRESHOLD}) per language, coloured by Joshi resource class; one model whose reasoning tokens are "
                              f"{t.loc[rep, 'reasoning_to_completion_tokens']:.0%} of its completion tokens", pooled.reset_index()).name)
 
         # the same for every model (small multiples)

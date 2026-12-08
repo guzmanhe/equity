@@ -13,5 +13,4 @@ deepseek/deepseek-v4-pro-0813,57.57125,79.81624,cym_Latn,71.53544,0.14169,0.2429
 z-ai/glm-5.3-prime,55.31457,77.66806,cym_Latn,71.40646,0.16236,0.39999,False,False,False
 z-ai/glm-5.3,55.89681,78.4099,cym_Latn,72.46999,0.16688,0.16595,False,True,False
 moonshotai/kimi-k3.1-pro,55.00887,78.58518,afr_Latn,72.66556,0.17771,0.58337,False,False,False
-cohere/command-a-plus,28.54114,52.41308,glg_Latn,47.13514,0.18712,0.41825,False,False,False
 minimax/minimax-m3,51.27527,76.92703,afr_Latn,70.26093,0.19112,0.08182,False,True,False

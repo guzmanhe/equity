@@ -18,7 +18,7 @@ DIRECTION_LABEL = {"en-x": "English to X", "x-en": "X to English"}
 ANCHOR = "fra_Latn"             # reference language for every gap: French, the best language of every model in English to X,
                                 # fixed so that gaps are comparable across models, directions and language subsets
 GMMLU_ANCHOR = "en"             # Global-MMLU reference: English, the language the questions were written in
-PASS_THRESHOLD = 60              # a sentence passes if its sentence-level chrF++ is above this (0-100 scale)
+PASS_THRESHOLD = 54              # a sentence passes if its sentence-level chrF++ is above this (0-100 scale)
 PASS_METRIC = f"pass_rate_{PASS_THRESHOLD}"      # the dataset metric holding the share of passing sentences
 MEMORISED_THRESHOLD = 0.05      # share of outputs identical to the English reference above which a model is flagged
 
@@ -34,7 +34,8 @@ def tag(direction: str) -> str:
 
 def eval_languages(df: pd.DataFrame, direction: str = "en-x") -> list[str]:
     """The evaluated FLORES languages that have a resource rank, most resourced first. English is neither a target
-    (English to X) nor a source (X to English); ``ajp_Arab`` has no rank in the token-cost-equity list, so it is left out."""
+    (English to X) nor a source (X to English). ``ajp_Arab`` is left out, as in token-cost-equity: its ISO 639-3 code
+    was deprecated and merged into ``apc`` (``apc_Arab`` is evaluated)."""
     info = io.languages(df)
     present = io.wide(df, "flores", "chrfpp", direction).index
     return [l for l in info.index if l in present and l != "eng_Latn"]

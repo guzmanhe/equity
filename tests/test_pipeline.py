@@ -26,7 +26,7 @@ def test_languages_and_ranks(df):
 
 def test_flores_is_complete_for_scored_models(df):
     w = io.full_models(io.wide(df, "flores", "chrfpp", "en-x"))
-    assert w.shape[1] == 16                       # mistral-large-4-0 (18 languages) is dropped
+    assert w.shape[1] == 15                       # mistral-large-4-0 (18 languages) and the excluded Command A+ are dropped
     assert w.notna().sum().min() >= 202           # every scored model covers all ranked languages
     v = io.wide(df, "flores", "pass_rate_60", "en-x").stack().dropna()
     assert v.between(0, 1).all()
@@ -41,7 +41,7 @@ def test_every_tokenizer_in_the_map_has_counts(df):
 def test_x_en_run_is_complete_and_matches_the_language_set(df):
     en_x = io.full_models(io.wide(df, "flores", "chrfpp", "en-x"))
     x_en = io.full_models(io.wide(df, "flores", "chrfpp", "x-en"))
-    assert x_en.shape[1] == 16 and set(x_en.columns) == set(en_x.columns)
+    assert x_en.shape[1] == 15 and set(x_en.columns) == set(en_x.columns)
     assert x_en.notna().sum().min() >= 202
     assert set(x_en.index) == set(en_x.index)                 # the same languages are scored in both directions
 
@@ -61,7 +61,7 @@ def test_reroute_run_covers_the_two_models_that_changed_provider(df):
 def test_cost_exists_for_both_directions(df):
     for d in ("en-x", "x-en"):
         c = io.select(df, "cost", "usd_per_1k_translations", d)
-        assert len(c) == 16 and (c.value > 0).all()
+        assert len(c) == 15 and (c.value > 0).all()
 
 
 def test_provenance_records_the_pinned_revisions(df):
@@ -74,7 +74,7 @@ def test_provenance_records_the_pinned_revisions(df):
 def test_cost_per_language_covers_every_model_and_language(df):
     for d in ("en-x", "x-en"):
         c = io.wide(df, "cost_lang", "usd_per_sentence", d)
-        assert c.shape[1] == 16 and c.shape[0] >= 202 and (c.stack().dropna() > 0).all()
+        assert c.shape[1] == 15 and c.shape[0] >= 202 and (c.stack().dropna() > 0).all()
         assert io.wide(df, "cost_lang", "cost_known_share", d).stack().min() > 0.99      # costs are reported for (almost) every request
 
 
@@ -94,7 +94,7 @@ def test_interaction_tables_and_representative_model(df):
     tabs = {d: A8.model_table(df, d) for d in K.DIRECTIONS}
     fl = {d: K.flagged(df, d) for d in K.DIRECTIONS}
     for d, (t, perf, cost) in tabs.items():
-        assert len(t) == 16 and perf.shape == cost.shape and t.cost_gini.between(0, 1).all()
+        assert len(t) == 15 and perf.shape == cost.shape and t.cost_gini.between(0, 1).all()
     rep = A8.choose_representative(tabs, fl)
     assert rep not in fl["x-en"]
     assert all(tabs[d][0].loc[rep, "reasoning_to_completion_tokens"] < 0.10 for d in K.DIRECTIONS)

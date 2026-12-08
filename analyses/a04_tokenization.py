@@ -38,15 +38,17 @@ def run(df: pd.DataFrame, out: Path, include_english: bool = True) -> dict:
 
         rows = []
         for label, sub in (("all models", t), ("exact tokenizer matches", t[t.match == "exact"])):
-            for x in ("token_gini", "token_max_min"):
+            # the *_203 columns are the values of the report's tokenizer table (token-cost-equity, English included)
+            for x in ("token_gini", "token_max_min", f"token_gini_{len(langs_tok)}", f"token_max_min_{len(langs_tok)}"):
                 rows.append(dict(models=label, n=len(sub), token_metric=x,
                                  spearman_with_pass_rate_gap=C.spearman(sub[x], sub.pass_rate_gap),
                                  pearson_with_pass_rate_gap=sub[x].corr(sub.pass_rate_gap),
                                  spearman_with_avg_pass=C.spearman(sub[x], sub.avg_pass_pct)))
         corr = pd.DataFrame(rows)
         K.save_table(corr, out, f"tokenization_correlations{sfx}", index=False)
-        res[d] = {"spearman_gini_vs_pass_rate_gap_all": round(corr.iloc[0].spearman_with_pass_rate_gap, 3),
-                  "spearman_gini_vs_pass_rate_gap_exact": round(corr.iloc[2].spearman_with_pass_rate_gap, 3)}
+        gini = corr[corr.token_metric == "token_gini"].set_index("models").spearman_with_pass_rate_gap
+        res[d] = {"spearman_gini_vs_pass_rate_gap_all": round(gini["all models"], 3),
+                  "spearman_gini_vs_pass_rate_gap_exact": round(gini["exact tokenizer matches"], 3)}
 
     proxies = set(frames["en-x"].loc[frames["en-x"].match == "proxy", "model"])
     for x, name, xl, what in (("token_gini", "tokenization_gini_vs_pass_rate_gap", "tokenization Gini of per-language token counts (lower = more even)", "Gini"),
@@ -59,7 +61,7 @@ def run(df: pd.DataFrame, out: Path, include_english: bool = True) -> dict:
         r = {d: K.rho_excl(frames[d].set_index("model"), x, "pass_rate_gap", K.flagged(df, d)) for d in K.DIRECTIONS}
         figs.append(P.finish(fig, K.fig_path(out, name),
                              f"Tokenization {what} and the pass-rate gap are rank-correlated at {r['en-x']:+.2f} out of English and {r['x-en']:+.2f} into English",
-                             f"Per model: tokenization equity of its tokenizer against its pass-rate gap (pass = sentence chrF++ > {K.PASS_THRESHOLD}), FLORES-200, both directions; "
+                             f"Per model: tokenization equity of its tokenizer against its pass-rate gap (pass = sentence chrF++ ≥ {K.PASS_THRESHOLD}), FLORES-200, both directions; "
                              "hollow = proxy tokenizer; hatched = reproduces the English reference (left out of the correlation)", data).name)
 
     # token-cost-equity style curve: Gini of token counts as languages are added (independent of direction)

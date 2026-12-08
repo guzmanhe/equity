@@ -92,7 +92,7 @@ def run(df: pd.DataFrame, out: Path) -> dict:
     figs.append(dumbbell("pass_rate_gap_en_x", "pass_rate_gap_x_en", "pass_rate_gap_x_en",
                          "pass-rate gap over 202 languages (lower = more even)",
                          f"Into English the pass-rate gap is smaller for {int((kk.pass_rate_gap_x_en < kk.pass_rate_gap_en_x).sum())} of {len(kk)} models that do not reproduce the references",
-                         f"Pass-rate gap (pass = sentence chrF++ > {K.PASS_THRESHOLD}), English to X (circle) and X to English (triangle), FLORES-200", "direction_equity"))
+                         f"Pass-rate gap (pass = sentence chrF++ ≥ {K.PASS_THRESHOLD}), English to X (circle) and X to English (triangle), FLORES-200", "direction_equity"))
 
     # 3. pooled cumulative curves over the models that do not reproduce the references
     keep = [m for m in models if m not in fl]

@@ -14,7 +14,6 @@ z-ai/glm-5.3-prime,en-x,0.626772,0.3159801919306932,False,False
 z-ai/glm-5.3,en-x,0.230191,0.32317583376237613,False,False
 moonshotai/kimi-k3.1-pro,en-x,1.291662,0.32579497029702986,False,False
 minimax/minimax-m3,en-x,0.142903,0.3406853507425744,True,False
-cohere/command-a-plus,en-x,0.57453,0.3548287738613862,False,False
 anthropic/claude-fable-5.2,x-en,3.232689,0.019982719257425743,False,True
 anthropic/claude-opus-5.5,x-en,2.71185,0.05534018252475246,False,True
 google/gemini-4-carbon,x-en,0.401808,0.08781357787128714,True,False
@@ -29,5 +28,4 @@ deepseek/deepseek-v4-pro-0813,x-en,0.242936,0.14168821143564359,True,False
 z-ai/glm-5.3-prime,x-en,0.399989,0.16236087242574257,False,False
 z-ai/glm-5.3,x-en,0.165954,0.1668789049999998,True,False
 moonshotai/kimi-k3.1-pro,x-en,0.583372,0.17771222534653472,False,False
-cohere/command-a-plus,x-en,0.418251,0.1871190616336633,False,False
 minimax/minimax-m3,x-en,0.081822,0.19112028861386132,True,False

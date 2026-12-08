@@ -1,203 +1,203 @@
 lang,pass_pct,cost,cost_vs_cheapest_language,joshi_class,name
-rus_Cyrl,66.0,0.385,1.15964,4.0,Russian
-deu_Latn,83.0,0.385,1.15964,5.0,German
-jpn_Jpan,49.0,0.378,1.13855,5.0,Japanese
-fra_Latn,81.0,0.376,1.13253,5.0,French
-spa_Latn,51.0,0.381,1.14759,5.0,Spanish
-zho_Hans,49.0,0.375,1.12952,5.0,Chinese
-zho_Hant,47.0,0.367,1.10542,5.0,Chinese
-por_Latn,88.0,0.387,1.16566,4.0,Portuguese
-ita_Latn,59.0,0.402,1.21084,4.0,Italian
-pol_Latn,46.0,0.367,1.10542,4.0,Polish
-nld_Latn,50.0,0.359,1.08133,4.0,Dutch
-tur_Latn,72.0,0.368,1.10843,4.0,Turkish
-ces_Latn,79.0,0.416,1.25301,4.0,Czech
-ind_Latn,76.0,0.353,1.06325,3.0,Indonesian
-vie_Latn,69.0,0.38,1.14458,4.0,Vietnamese
-kor_Hang,54.0,0.357,1.0753,4.0,Korean
-ukr_Cyrl,70.0,0.37,1.11446,3.0,Ukrainian
-swe_Latn,82.0,0.387,1.16566,4.0,Swedish
-arb_Arab,77.0,0.348,1.04819,5.0,Standard Arabic
-arb_Latn,66.0,0.419,1.26205,5.0,Standard Arabic
-ron_Latn,80.0,0.39,1.1747,3.0,Romanian
-dan_Latn,84.0,0.367,1.10542,3.0,Danish
-hun_Latn,61.0,0.385,1.15964,4.0,Hungarian
-pes_Arab,70.0,0.377,1.13554,4.0,Iranian Persian
-ell_Grek,66.0,0.423,1.2741,3.0,Greek
-slk_Latn,73.0,0.371,1.11747,3.0,Slovak
-fin_Latn,60.0,0.394,1.18675,4.0,Finnish
-tha_Thai,59.0,0.395,1.18976,3.0,Thai
-nob_Latn,80.0,0.34,1.0241,1.0,Norwegian Bokmål
-bul_Cyrl,74.0,0.382,1.1506,3.0,Bulgarian
-heb_Hebr,84.0,0.389,1.17169,3.0,Hebrew
-srp_Cyrl,77.0,0.403,1.21386,4.0,Serbian
-hin_Deva,66.0,0.374,1.12651,4.0,Hindi
-hrv_Latn,64.0,0.393,1.18373,4.0,Croatian
-cat_Latn,79.0,0.402,1.21084,4.0,Catalan
-lit_Latn,47.0,0.377,1.13554,3.0,Lithuanian
-slv_Latn,65.0,0.353,1.06325,3.0,Slovenian
-est_Latn,69.0,0.38,1.14458,3.0,Estonian
-ben_Beng,64.0,0.376,1.13253,3.0,Bengali
-lvs_Latn,67.0,0.408,1.22892,3.0,Standard Latvian
-zsm_Latn,79.0,0.332,1.0,3.0,Standard Malay
-npi_Deva,80.0,0.365,1.0994,1.0,Nepali
-bos_Latn,78.0,0.39,1.1747,3.0,Bosnian
-azb_Arab,49.0,0.384,1.15663,1.0,South Azerbaijani
-als_Latn,83.0,0.409,1.23193,1.0,Tosk Albanian
-tam_Taml,57.0,0.392,1.18072,3.0,Tamil
-kat_Geor,55.0,0.462,1.39157,3.0,Georgian
-kaz_Cyrl,69.0,0.411,1.23795,3.0,Kazakh
-eus_Latn,55.0,0.39,1.1747,4.0,Basque
-isl_Latn,58.0,0.391,1.17771,2.0,Icelandic
-mkd_Cyrl,80.0,0.37,1.11446,1.0,Macedonian
-urd_Arab,70.0,0.401,1.20783,3.0,Urdu
-glg_Latn,77.0,0.37,1.11446,3.0,Galician
-hye_Armn,81.0,0.444,1.33735,1.0,Armenian
-mar_Deva,71.0,0.38,1.14458,2.0,Marathi
-uzn_Latn,68.0,0.394,1.18675,3.0,Northern Uzbek
-mal_Mlym,75.0,0.405,1.21988,1.0,Malayalam
-tel_Telu,72.0,0.369,1.11145,1.0,Telugu
-kan_Knda,57.0,0.402,1.21084,1.0,Kannada
-khk_Cyrl,64.0,0.414,1.24699,1.0,Halh Mongolian
-bel_Cyrl,31.0,0.432,1.3012,3.0,Belarusian
-mya_Mymr,58.0,0.522,1.57229,1.0,Myanmar (Burmese)
-nno_Latn,77.0,0.388,1.16867,1.0,Norwegian Nynorsk
-guj_Gujr,77.0,0.382,1.1506,1.0,Gujarati
-kir_Cyrl,38.0,0.395,1.18976,1.0,Kyrgyz
-tgl_Latn,83.0,0.389,1.17169,3.0,Tagalog
-khm_Khmr,63.0,0.467,1.40663,1.0,Khmer
-swh_Latn,87.0,0.409,1.23193,2.0,Swahili
-cym_Latn,95.0,0.408,1.22892,1.0,Welsh
-sin_Sinh,65.0,0.445,1.34036,0.0,Sinhala
-afr_Latn,94.0,0.376,1.13253,3.0,Afrikaans
-pan_Guru,79.0,0.415,1.25,2.0,Punjabi
-tat_Cyrl,58.0,0.397,1.19578,1.0,Tatar
-ory_Orya,68.0,0.437,1.31627,1.0,Odia
-epo_Latn,78.0,0.374,1.12651,1.0,Esperanto
-gle_Latn,71.0,0.406,1.22289,2.0,Irish
-kmr_Latn,61.0,0.385,1.15964,0.0,Northern Kurdish
-tgk_Cyrl,71.0,0.416,1.25301,1.0,Tajik
-fao_Latn,69.0,0.401,1.20783,1.0,Faroese
-som_Latn,51.0,0.408,1.22892,1.0,Somali
-lao_Laoo,75.0,0.476,1.43373,2.0,Lao
-plt_Latn,55.0,0.431,1.29819,1.0,Plateau Malagasy
-pbt_Arab,66.0,0.397,1.19578,1.0,Southern Pashto
-amh_Ethi,71.0,0.434,1.30723,2.0,Amharic
-ltz_Latn,83.0,0.406,1.22289,1.0,Luxembourgish
-oci_Latn,92.0,0.398,1.1988,1.0,Occitan
-bak_Cyrl,59.0,0.454,1.36747,1.0,Bashkir
-tuk_Latn,67.0,0.406,1.22289,1.0,Turkmen
-jav_Latn,73.0,0.351,1.05723,1.0,Javanese
-mlt_Latn,89.0,0.396,1.19277,2.0,Maltese
-asm_Beng,63.0,0.395,1.18976,1.0,Assamese
-hau_Latn,56.0,0.384,1.15663,2.0,Hausa
-san_Deva,50.0,0.384,1.15663,2.0,Sanskrit
-kin_Latn,55.0,0.372,1.12048,1.0,Kinyarwanda
-hat_Latn,71.0,0.369,1.11145,2.0,Haitian Creole
-ceb_Latn,85.0,0.379,1.14157,3.0,Cebuano
-snd_Arab,80.0,0.402,1.21084,1.0,Sindhi
-gla_Latn,60.0,0.425,1.28012,1.0,Scots Gaelic
-war_Latn,81.0,0.346,1.04217,1.0,Waray
-mri_Latn,52.0,0.389,1.17169,1.0,Maori
-ydd_Hebr,86.0,0.397,1.19578,1.0,Eastern Yiddish
-uig_Arab,50.0,0.428,1.28916,1.0,Uyghur
-yor_Latn,41.0,0.422,1.27108,2.0,Yoruba
-zul_Latn,68.0,0.386,1.16265,2.0,Zulu
-ibo_Latn,60.0,0.397,1.19578,1.0,Igbo
-sun_Latn,75.0,0.414,1.24699,1.0,Sundanese
-bod_Tibt,41.0,0.497,1.49699,1.0,Tibetan
-sna_Latn,42.0,0.415,1.25,1.0,Shona
-xho_Latn,70.0,0.386,1.16265,2.0,Xhosa
-quy_Latn,28.0,0.382,1.1506,1.0,Ayacucho Quechua
-smo_Latn,61.0,0.41,1.23494,1.0,Samoan
-grn_Latn,48.0,0.379,1.14157,1.0,Guarani
-nya_Latn,42.0,0.365,1.0994,1.0,Chichewa
-sot_Latn,66.0,0.384,1.15663,0.0,Sesotho
-gaz_Latn,55.0,0.415,1.25,1.0,West Central Oromo
-tir_Ethi,42.0,0.45,1.35542,2.0,Tigrinya
-sag_Latn,23.0,0.37,1.11446,1.0,Sango
-lin_Latn,43.0,0.385,1.15964,1.0,Lingala
-lug_Latn,50.0,0.393,1.18373,1.0,Luganda
-wol_Latn,43.0,0.402,1.21084,2.0,Wolof
-aka_Latn,42.0,0.424,1.27711,1.0,Twi
-tsn_Latn,52.0,0.416,1.25301,2.0,Tswana
-run_Latn,38.0,0.41,1.23494,0.0,Rundi
-fij_Latn,42.0,0.398,1.1988,1.0,Fijian
-nso_Latn,79.0,0.372,1.12048,1.0,Sepedi
-ayr_Latn,17.0,0.398,1.1988,1.0,Central Aymara
-dzo_Tibt,26.0,0.5,1.50602,1.0,Dzongkha
-tso_Latn,54.0,0.417,1.25602,1.0,Tsonga
-ssw_Latn,57.0,0.392,1.18072,1.0,Swati
-kas_Arab,68.0,0.406,1.22289,1.0,Kashmiri
-kas_Deva,62.0,0.406,1.22289,1.0,Kashmiri
-yue_Hant,53.0,0.364,1.09639,1.0,Yue Chinese
-arz_Arab,58.0,0.365,1.0994,3.0,Egyptian Arabic
-apc_Arab,74.0,0.378,1.13855,5.0,North Levantine Arabic
-bho_Deva,46.0,0.396,1.19277,1.0,Bhojpuri
-ary_Arab,53.0,0.382,1.1506,5.0,Moroccan Arabic
-awa_Deva,71.0,0.457,1.37651,0.0,Awadhi
-mai_Deva,81.0,0.387,1.16566,1.0,Maithili
-acm_Arab,63.0,0.382,1.1506,5.0,Mesopotamian Arabic
-mag_Deva,81.0,0.406,1.22289,0.0,Magahi
-hne_Deva,86.0,0.382,1.1506,,Chhattisgarhi
-fuv_Latn,20.0,0.403,1.21386,1.0,Nigerian Fulfulde
-aeb_Arab,55.0,0.392,1.18072,5.0,Tunisian Arabic
-acq_Arab,68.0,0.398,1.1988,5.0,Ta'Izzi-Adeni Arabic
-ckb_Arab,62.0,0.406,1.22289,0.0,Sorani Kurdish
-azj_Latn,36.0,0.394,1.18675,1.0,North Azerbaijani
-ilo_Latn,69.0,0.377,1.13554,1.0,Ilocano
-lua_Latn,36.0,0.381,1.14759,0.0,Luba-Lulua
-prs_Arab,76.0,0.364,1.09639,0.0,Dari
-umb_Latn,22.0,0.414,1.24699,0.0,Umbundu
-kik_Latn,51.0,0.438,1.31928,1.0,Kikuyu
-bam_Latn,31.0,0.408,1.22892,1.0,Bambara
-twi_Latn,46.0,0.402,1.21084,1.0,Twi
-mos_Latn,22.0,0.385,1.15964,0.0,Mossi
-kmb_Latn,31.0,0.394,1.18675,,Kimbundu
-min_Latn,69.0,0.386,1.16265,1.0,Minangkabau
-min_Arab,66.0,0.475,1.43072,1.0,Minangkabau
-kon_Latn,37.0,0.395,1.18976,1.0,Kongo
-sat_Olck,61.0,0.582,1.75301,1.0,Santali
-bem_Latn,49.0,0.417,1.25602,0.0,Bemba
-luo_Latn,53.0,0.407,1.2259,,Luo
-tpi_Latn,55.0,0.381,1.14759,1.0,Tok Pisin
-scn_Latn,71.0,0.392,1.18072,1.0,Sicilian
-ban_Latn,69.0,0.387,1.16566,0.0,Balinese
-bug_Latn,44.0,0.371,1.11747,1.0,Buginese
-kam_Latn,38.0,0.385,1.15964,0.0,Kamba
-bjn_Latn,69.0,0.372,1.12048,1.0,Banjar
-bjn_Arab,60.0,0.424,1.27711,1.0,Banjar
-ace_Latn,60.0,0.406,1.22289,1.0,Achinese
-ace_Arab,52.0,0.415,1.25,1.0,Achinese
-lmo_Latn,74.0,0.407,1.2259,1.0,Lombard
-shn_Mymr,46.0,0.565,1.70181,0.0,Shan
-tzm_Tfng,45.0,0.498,1.5,,Central Atlas Tamazight
-kab_Latn,52.0,0.4,1.20482,1.0,Kabyle
-knc_Latn,30.0,0.427,1.28614,0.0,Central Kanuri
-knc_Arab,14.0,0.432,1.3012,0.0,Central Kanuri
-ewe_Latn,20.0,0.386,1.16265,1.0,Ewe
-fon_Latn,19.0,0.428,1.28916,0.0,Fon
-dyu_Latn,25.0,0.399,1.20181,0.0,Dyula
-tum_Latn,32.0,0.43,1.29518,1.0,Tumbuka
-mni_Beng,51.0,0.417,1.25602,,Meiteilon (Manipuri)
-pag_Latn,43.0,0.371,1.11747,1.0,Pangasinan
-srd_Latn,80.0,0.39,1.1747,1.0,Sardinian
-ars_Arab,72.0,0.375,1.12952,5.0,Najdi Arabic
-kbp_Latn,20.0,0.459,1.38253,,Kabiyè
-cjk_Latn,22.0,0.388,1.16867,,Chokwe
-kac_Latn,34.0,0.407,1.2259,0.0,Kachin
-lim_Latn,77.0,0.4,1.20482,1.0,Limburgan
-nus_Latn,25.0,0.473,1.4247,0.0,Nuer
-vec_Latn,84.0,0.372,1.12048,1.0,Venetian
-lus_Latn,27.0,0.41,1.23494,0.0,Mizo
-ast_Latn,70.0,0.376,1.13253,1.0,Asturian
-crh_Latn,64.0,0.378,1.13855,1.0,Crimean Tatar
-pap_Latn,84.0,0.404,1.21687,1.0,Papiamento
-lij_Latn,82.0,0.386,1.16265,1.0,Ligurian
-kea_Latn,94.0,0.376,1.13253,,Kabuverdianu
-taq_Latn,27.0,0.408,1.22892,0.0,Tamasheq
-taq_Tfng,18.0,0.538,1.62048,0.0,Tamasheq
-szl_Latn,79.0,0.412,1.24096,1.0,Silesian
-dik_Latn,18.0,0.384,1.15663,1.0,Southwestern Dinka
-ltg_Latn,79.0,0.36,1.08434,1.0,Latgalian
-fur_Latn,73.0,0.403,1.21386,1.0,Friulian
+rus_Cyrl,83.0,0.385,1.15964,4.0,Russian
+deu_Latn,89.0,0.385,1.15964,5.0,German
+jpn_Jpan,65.0,0.378,1.13855,5.0,Japanese
+fra_Latn,93.0,0.376,1.13253,5.0,French
+spa_Latn,64.0,0.381,1.14759,5.0,Spanish
+zho_Hans,68.0,0.375,1.12952,5.0,Chinese
+zho_Hant,65.0,0.367,1.10542,5.0,Chinese
+por_Latn,93.0,0.387,1.16566,4.0,Portuguese
+ita_Latn,77.0,0.402,1.21084,4.0,Italian
+pol_Latn,63.0,0.367,1.10542,4.0,Polish
+nld_Latn,63.0,0.359,1.08133,4.0,Dutch
+tur_Latn,80.0,0.368,1.10843,4.0,Turkish
+ces_Latn,88.0,0.416,1.25301,4.0,Czech
+ind_Latn,86.0,0.353,1.06325,3.0,Indonesian
+vie_Latn,78.0,0.38,1.14458,4.0,Vietnamese
+kor_Hang,64.0,0.357,1.0753,4.0,Korean
+ukr_Cyrl,85.0,0.37,1.11446,3.0,Ukrainian
+swe_Latn,88.0,0.387,1.16566,4.0,Swedish
+arb_Arab,85.0,0.348,1.04819,5.0,Standard Arabic
+arb_Latn,79.0,0.419,1.26205,5.0,Standard Arabic
+ron_Latn,89.0,0.39,1.1747,3.0,Romanian
+dan_Latn,89.0,0.367,1.10542,3.0,Danish
+hun_Latn,75.0,0.385,1.15964,4.0,Hungarian
+pes_Arab,81.0,0.377,1.13554,4.0,Iranian Persian
+ell_Grek,76.0,0.423,1.2741,3.0,Greek
+slk_Latn,84.0,0.371,1.11747,3.0,Slovak
+fin_Latn,79.0,0.394,1.18675,4.0,Finnish
+tha_Thai,75.0,0.395,1.18976,3.0,Thai
+nob_Latn,85.0,0.34,1.0241,1.0,Norwegian Bokmål
+bul_Cyrl,85.0,0.382,1.1506,3.0,Bulgarian
+heb_Hebr,90.0,0.389,1.17169,3.0,Hebrew
+srp_Cyrl,90.0,0.403,1.21386,4.0,Serbian
+hin_Deva,82.0,0.374,1.12651,4.0,Hindi
+hrv_Latn,79.0,0.393,1.18373,4.0,Croatian
+cat_Latn,87.0,0.402,1.21084,4.0,Catalan
+lit_Latn,65.0,0.377,1.13554,3.0,Lithuanian
+slv_Latn,80.0,0.353,1.06325,3.0,Slovenian
+est_Latn,80.0,0.38,1.14458,3.0,Estonian
+ben_Beng,75.0,0.376,1.13253,3.0,Bengali
+lvs_Latn,81.0,0.408,1.22892,3.0,Standard Latvian
+zsm_Latn,89.0,0.332,1.0,3.0,Standard Malay
+npi_Deva,87.0,0.365,1.0994,1.0,Nepali
+bos_Latn,90.0,0.39,1.1747,3.0,Bosnian
+azb_Arab,64.0,0.384,1.15663,1.0,South Azerbaijani
+als_Latn,90.0,0.409,1.23193,1.0,Tosk Albanian
+tam_Taml,78.0,0.392,1.18072,3.0,Tamil
+kat_Geor,76.0,0.462,1.39157,3.0,Georgian
+kaz_Cyrl,80.0,0.411,1.23795,3.0,Kazakh
+eus_Latn,76.0,0.39,1.1747,4.0,Basque
+isl_Latn,73.0,0.391,1.17771,2.0,Icelandic
+mkd_Cyrl,89.0,0.37,1.11446,1.0,Macedonian
+urd_Arab,79.0,0.401,1.20783,3.0,Urdu
+glg_Latn,84.0,0.37,1.11446,3.0,Galician
+hye_Armn,87.0,0.444,1.33735,1.0,Armenian
+mar_Deva,81.0,0.38,1.14458,2.0,Marathi
+uzn_Latn,85.0,0.394,1.18675,3.0,Northern Uzbek
+mal_Mlym,80.0,0.405,1.21988,1.0,Malayalam
+tel_Telu,83.0,0.369,1.11145,1.0,Telugu
+kan_Knda,70.0,0.402,1.21084,1.0,Kannada
+khk_Cyrl,70.0,0.414,1.24699,1.0,Halh Mongolian
+bel_Cyrl,47.0,0.432,1.3012,3.0,Belarusian
+mya_Mymr,71.0,0.522,1.57229,1.0,Myanmar (Burmese)
+nno_Latn,84.0,0.388,1.16867,1.0,Norwegian Nynorsk
+guj_Gujr,84.0,0.382,1.1506,1.0,Gujarati
+kir_Cyrl,51.0,0.395,1.18976,1.0,Kyrgyz
+tgl_Latn,88.0,0.389,1.17169,3.0,Tagalog
+khm_Khmr,75.0,0.467,1.40663,1.0,Khmer
+swh_Latn,93.0,0.409,1.23193,2.0,Swahili
+cym_Latn,97.0,0.408,1.22892,1.0,Welsh
+sin_Sinh,78.0,0.445,1.34036,0.0,Sinhala
+afr_Latn,96.0,0.376,1.13253,3.0,Afrikaans
+pan_Guru,88.0,0.415,1.25,2.0,Punjabi
+tat_Cyrl,71.0,0.397,1.19578,1.0,Tatar
+ory_Orya,82.0,0.437,1.31627,1.0,Odia
+epo_Latn,90.0,0.374,1.12651,1.0,Esperanto
+gle_Latn,82.0,0.406,1.22289,2.0,Irish
+kmr_Latn,74.0,0.385,1.15964,0.0,Northern Kurdish
+tgk_Cyrl,81.0,0.416,1.25301,1.0,Tajik
+fao_Latn,78.0,0.401,1.20783,1.0,Faroese
+som_Latn,64.0,0.408,1.22892,1.0,Somali
+lao_Laoo,86.0,0.476,1.43373,2.0,Lao
+plt_Latn,64.0,0.431,1.29819,1.0,Plateau Malagasy
+pbt_Arab,76.0,0.397,1.19578,1.0,Southern Pashto
+amh_Ethi,78.0,0.434,1.30723,2.0,Amharic
+ltz_Latn,91.0,0.406,1.22289,1.0,Luxembourgish
+oci_Latn,95.0,0.398,1.1988,1.0,Occitan
+bak_Cyrl,67.0,0.454,1.36747,1.0,Bashkir
+tuk_Latn,79.0,0.406,1.22289,1.0,Turkmen
+jav_Latn,90.0,0.351,1.05723,1.0,Javanese
+mlt_Latn,95.0,0.396,1.19277,2.0,Maltese
+asm_Beng,76.0,0.395,1.18976,1.0,Assamese
+hau_Latn,67.0,0.384,1.15663,2.0,Hausa
+san_Deva,63.0,0.384,1.15663,2.0,Sanskrit
+kin_Latn,66.0,0.372,1.12048,1.0,Kinyarwanda
+hat_Latn,82.0,0.369,1.11145,2.0,Haitian Creole
+ceb_Latn,92.0,0.379,1.14157,3.0,Cebuano
+snd_Arab,89.0,0.402,1.21084,1.0,Sindhi
+gla_Latn,70.0,0.425,1.28012,1.0,Scots Gaelic
+war_Latn,91.0,0.346,1.04217,1.0,Waray
+mri_Latn,62.0,0.389,1.17169,1.0,Maori
+ydd_Hebr,95.0,0.397,1.19578,1.0,Eastern Yiddish
+uig_Arab,60.0,0.428,1.28916,1.0,Uyghur
+yor_Latn,57.0,0.422,1.27108,2.0,Yoruba
+zul_Latn,82.0,0.386,1.16265,2.0,Zulu
+ibo_Latn,68.0,0.397,1.19578,1.0,Igbo
+sun_Latn,80.0,0.414,1.24699,1.0,Sundanese
+bod_Tibt,58.0,0.497,1.49699,1.0,Tibetan
+sna_Latn,51.0,0.415,1.25,1.0,Shona
+xho_Latn,81.0,0.386,1.16265,2.0,Xhosa
+quy_Latn,36.0,0.382,1.1506,1.0,Ayacucho Quechua
+smo_Latn,71.0,0.41,1.23494,1.0,Samoan
+grn_Latn,54.0,0.379,1.14157,1.0,Guarani
+nya_Latn,61.0,0.365,1.0994,1.0,Chichewa
+sot_Latn,79.0,0.384,1.15663,0.0,Sesotho
+gaz_Latn,64.0,0.415,1.25,1.0,West Central Oromo
+tir_Ethi,53.0,0.45,1.35542,2.0,Tigrinya
+sag_Latn,30.0,0.37,1.11446,1.0,Sango
+lin_Latn,55.0,0.385,1.15964,1.0,Lingala
+lug_Latn,59.0,0.393,1.18373,1.0,Luganda
+wol_Latn,54.0,0.402,1.21084,2.0,Wolof
+aka_Latn,49.0,0.424,1.27711,1.0,Twi
+tsn_Latn,60.0,0.416,1.25301,2.0,Tswana
+run_Latn,53.0,0.41,1.23494,0.0,Rundi
+fij_Latn,49.0,0.398,1.1988,1.0,Fijian
+nso_Latn,83.0,0.372,1.12048,1.0,Sepedi
+ayr_Latn,27.0,0.398,1.1988,1.0,Central Aymara
+dzo_Tibt,40.0,0.5,1.50602,1.0,Dzongkha
+tso_Latn,64.0,0.417,1.25602,1.0,Tsonga
+ssw_Latn,66.0,0.392,1.18072,1.0,Swati
+kas_Arab,76.0,0.406,1.22289,1.0,Kashmiri
+kas_Deva,76.0,0.406,1.22289,1.0,Kashmiri
+yue_Hant,67.0,0.364,1.09639,1.0,Yue Chinese
+arz_Arab,70.0,0.365,1.0994,3.0,Egyptian Arabic
+apc_Arab,88.0,0.378,1.13855,5.0,North Levantine Arabic
+bho_Deva,61.0,0.396,1.19277,1.0,Bhojpuri
+ary_Arab,66.0,0.382,1.1506,5.0,Moroccan Arabic
+awa_Deva,85.0,0.457,1.37651,0.0,Awadhi
+mai_Deva,85.0,0.387,1.16566,1.0,Maithili
+acm_Arab,80.0,0.382,1.1506,5.0,Mesopotamian Arabic
+mag_Deva,89.0,0.406,1.22289,0.0,Magahi
+hne_Deva,91.0,0.382,1.1506,,Chhattisgarhi
+fuv_Latn,31.0,0.403,1.21386,1.0,Nigerian Fulfulde
+aeb_Arab,68.0,0.392,1.18072,5.0,Tunisian Arabic
+acq_Arab,80.0,0.398,1.1988,5.0,Ta'Izzi-Adeni Arabic
+ckb_Arab,76.0,0.406,1.22289,0.0,Sorani Kurdish
+azj_Latn,54.0,0.394,1.18675,1.0,North Azerbaijani
+ilo_Latn,77.0,0.377,1.13554,1.0,Ilocano
+lua_Latn,51.0,0.381,1.14759,0.0,Luba-Lulua
+prs_Arab,87.0,0.364,1.09639,0.0,Dari
+umb_Latn,27.0,0.414,1.24699,0.0,Umbundu
+kik_Latn,59.0,0.438,1.31928,1.0,Kikuyu
+bam_Latn,43.0,0.408,1.22892,1.0,Bambara
+twi_Latn,52.0,0.402,1.21084,1.0,Twi
+mos_Latn,29.0,0.385,1.15964,0.0,Mossi
+kmb_Latn,37.0,0.394,1.18675,,Kimbundu
+min_Latn,82.0,0.386,1.16265,1.0,Minangkabau
+min_Arab,79.0,0.475,1.43072,1.0,Minangkabau
+kon_Latn,51.0,0.395,1.18976,1.0,Kongo
+sat_Olck,72.0,0.582,1.75301,1.0,Santali
+bem_Latn,68.0,0.417,1.25602,0.0,Bemba
+luo_Latn,63.0,0.407,1.2259,,Luo
+tpi_Latn,69.0,0.381,1.14759,1.0,Tok Pisin
+scn_Latn,82.0,0.392,1.18072,1.0,Sicilian
+ban_Latn,75.0,0.387,1.16566,0.0,Balinese
+bug_Latn,50.0,0.371,1.11747,1.0,Buginese
+kam_Latn,49.0,0.385,1.15964,0.0,Kamba
+bjn_Latn,81.0,0.372,1.12048,1.0,Banjar
+bjn_Arab,73.0,0.424,1.27711,1.0,Banjar
+ace_Latn,69.0,0.406,1.22289,1.0,Achinese
+ace_Arab,58.0,0.415,1.25,1.0,Achinese
+lmo_Latn,81.0,0.407,1.2259,1.0,Lombard
+shn_Mymr,58.0,0.565,1.70181,0.0,Shan
+tzm_Tfng,58.0,0.498,1.5,,Central Atlas Tamazight
+kab_Latn,63.0,0.4,1.20482,1.0,Kabyle
+knc_Latn,37.0,0.427,1.28614,0.0,Central Kanuri
+knc_Arab,19.0,0.432,1.3012,0.0,Central Kanuri
+ewe_Latn,28.0,0.386,1.16265,1.0,Ewe
+fon_Latn,27.0,0.428,1.28916,0.0,Fon
+dyu_Latn,32.0,0.399,1.20181,0.0,Dyula
+tum_Latn,41.0,0.43,1.29518,1.0,Tumbuka
+mni_Beng,62.0,0.417,1.25602,,Meiteilon (Manipuri)
+pag_Latn,54.0,0.371,1.11747,1.0,Pangasinan
+srd_Latn,87.0,0.39,1.1747,1.0,Sardinian
+ars_Arab,84.0,0.375,1.12952,5.0,Najdi Arabic
+kbp_Latn,30.0,0.459,1.38253,,Kabiyè
+cjk_Latn,25.0,0.388,1.16867,,Chokwe
+kac_Latn,47.0,0.407,1.2259,0.0,Kachin
+lim_Latn,85.0,0.4,1.20482,1.0,Limburgan
+nus_Latn,33.0,0.473,1.4247,0.0,Nuer
+vec_Latn,90.0,0.372,1.12048,1.0,Venetian
+lus_Latn,37.0,0.41,1.23494,0.0,Mizo
+ast_Latn,84.0,0.376,1.13253,1.0,Asturian
+crh_Latn,81.0,0.378,1.13855,1.0,Crimean Tatar
+pap_Latn,94.0,0.404,1.21687,1.0,Papiamento
+lij_Latn,89.0,0.386,1.16265,1.0,Ligurian
+kea_Latn,96.0,0.376,1.13253,,Kabuverdianu
+taq_Latn,32.0,0.408,1.22892,0.0,Tamasheq
+taq_Tfng,21.0,0.538,1.62048,0.0,Tamasheq
+szl_Latn,89.0,0.412,1.24096,1.0,Silesian
+dik_Latn,25.0,0.384,1.15663,1.0,Southwestern Dinka
+ltg_Latn,90.0,0.36,1.08434,1.0,Latgalian
+fur_Latn,82.0,0.403,1.21386,1.0,Friulian
