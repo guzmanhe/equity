@@ -1,0 +1,11 @@
+direction,quantity,estimate,ci_lo,ci_hi,pairs
+en-x,mean_sentence_at_threshold,53.9008,53.7946,53.9979,3248
+en-x,factor_on_threshold,0.9982,0.9962,1.0,3248
+en-x,offset_corpus_minus_mean_sentence,0.125,0.0833,0.1624,3248
+en-x,best_sentence_threshold_for_median,53.0,52.5,53.5,3248
+en-x,share_sentences_above_threshold_near_it,0.4782,0.4682,0.4871,3248
+x-en,mean_sentence_at_threshold,54.2261,54.099,54.3858,2842
+x-en,factor_on_threshold,1.0042,1.0018,1.0071,2842
+x-en,offset_corpus_minus_mean_sentence,0.4626,0.4098,0.5032,2842
+x-en,best_sentence_threshold_for_median,54.0,53.0,54.75,2842
+x-en,share_sentences_above_threshold_near_it,0.4821,0.4732,0.4906,2842
